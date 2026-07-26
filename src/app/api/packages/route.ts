@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { packageInclude } from "@/lib/package-include";
+import { requireApiAuth } from "@/lib/auth";
 import {
   toHotelCreateInput,
   toFlightCreateInput,
@@ -14,6 +15,9 @@ import {
 } from "@/lib/types";
 
 export async function GET() {
+  const unauthorized = await requireApiAuth();
+  if (unauthorized) return unauthorized;
+
   const packages = await prisma.package.findMany({
     orderBy: { updatedAt: "desc" },
     include: packageInclude,
@@ -22,6 +26,9 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  const unauthorized = await requireApiAuth();
+  if (unauthorized) return unauthorized;
+
   const body: PackageData = await request.json();
 
   if (!body.name || !body.name.trim()) {

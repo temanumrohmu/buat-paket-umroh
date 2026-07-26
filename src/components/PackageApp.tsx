@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import Collapsible from "@/components/Collapsible";
 import HotelSection from "@/components/sections/HotelSection";
 import FlightSection from "@/components/sections/FlightSection";
@@ -21,6 +22,7 @@ import { parseNumericInput } from "@/lib/number";
 type View = "input" | "laporan";
 
 export default function PackageApp({ initialList }: { initialList: PackageData[] }) {
+  const router = useRouter();
   const [view, setView] = useState<View>("input");
   const [pkg, setPkg] = useState<PackageData>(emptyPackage());
   const [list, setList] = useState<PackageData[]>(initialList);
@@ -83,6 +85,12 @@ export default function PackageApp({ initialList }: { initialList: PackageData[]
     await refreshList();
   }
 
+  async function handleLogout() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.push("/login");
+    router.refresh();
+  }
+
   const participants = Math.max(1, pkg.participants || 1);
   const tripLength = calculateTripLength(pkg);
   const rates: Rates = { exchangeRate: pkg.exchangeRate || 0, usdRate: pkg.usdRate || 0 };
@@ -130,6 +138,12 @@ export default function PackageApp({ initialList }: { initialList: PackageData[]
               }`}
             >
               Laporan
+            </button>
+            <button
+              onClick={handleLogout}
+              className="rounded-full border border-gold-300/60 px-3 py-1 text-xs font-semibold text-gold-200 hover:bg-navy-800 sm:px-4 sm:py-1.5 sm:text-sm"
+            >
+              Keluar
             </button>
           </nav>
         </div>

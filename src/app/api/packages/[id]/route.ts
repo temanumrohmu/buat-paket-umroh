@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { packageInclude } from "@/lib/package-include";
+import { requireApiAuth } from "@/lib/auth";
 import {
   toHotelCreateInput,
   toFlightCreateInput,
@@ -14,6 +15,9 @@ import {
 } from "@/lib/types";
 
 export async function GET(_req: NextRequest, ctx: RouteContext<"/api/packages/[id]">) {
+  const unauthorized = await requireApiAuth();
+  if (unauthorized) return unauthorized;
+
   const { id } = await ctx.params;
   const pkg = await prisma.package.findUnique({
     where: { id },
@@ -28,6 +32,9 @@ export async function GET(_req: NextRequest, ctx: RouteContext<"/api/packages/[i
 }
 
 export async function PUT(request: NextRequest, ctx: RouteContext<"/api/packages/[id]">) {
+  const unauthorized = await requireApiAuth();
+  if (unauthorized) return unauthorized;
+
   const { id } = await ctx.params;
   const body: PackageData = await request.json();
 
@@ -92,6 +99,9 @@ export async function PUT(request: NextRequest, ctx: RouteContext<"/api/packages
 }
 
 export async function DELETE(_req: NextRequest, ctx: RouteContext<"/api/packages/[id]">) {
+  const unauthorized = await requireApiAuth();
+  if (unauthorized) return unauthorized;
+
   const { id } = await ctx.params;
   await prisma.package.delete({ where: { id } }).catch(() => null);
   return NextResponse.json({ ok: true });
