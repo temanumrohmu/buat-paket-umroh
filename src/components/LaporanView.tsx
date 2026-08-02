@@ -1,29 +1,21 @@
 "use client";
 
-import { useState } from "react";
 import { calculateHpp, type Rates } from "@/lib/calc";
 import { calculateTripLength, toDateInputValue, type PackageData } from "@/lib/types";
 import { buildInvoiceCategories, formatMoneySAR, formatMoneyIDR, formatTripDateRange } from "@/lib/invoiceReport";
 import { exportPackagePdf, shareToWhatsApp } from "@/lib/export";
 
 export default function LaporanView({
+  pkg,
   packages,
-  onSelect,
+  onEdit,
+  onLoad,
 }: {
+  pkg: PackageData;
   packages: PackageData[];
-  onSelect: (id: string) => void;
+  onEdit: () => void;
+  onLoad: (id: string) => void;
 }) {
-  const [selectedId, setSelectedId] = useState<string | undefined>(packages[0]?.id);
-  const pkg = packages.find((p) => p.id === selectedId) ?? packages[0];
-
-  if (!pkg) {
-    return (
-      <div className="rounded-lg border border-gold-200 bg-white p-8 text-center text-sm text-navy-500 shadow-sm">
-        Belum ada paket tersimpan. Buat paket di tab &quot;Input&quot; untuk mulai.
-      </div>
-    );
-  }
-
   const participants = Math.max(1, pkg.participants || 1);
   const rates: Rates = { exchangeRate: pkg.exchangeRate || 0, usdRate: pkg.usdRate || 0 };
   const hpp = calculateHpp(pkg);
@@ -32,38 +24,46 @@ export default function LaporanView({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2 rounded-lg border border-gold-200 bg-white p-3 shadow-sm">
-        <select
-          className="rounded border border-navy-100 px-2 py-1.5 text-sm text-navy-900 focus:border-gold-400 focus:outline-none"
-          value={pkg.id ?? ""}
-          onChange={(e) => setSelectedId(e.target.value)}
-        >
-          {packages.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name} ({p.participants} org)
+      <div className="rounded-lg border border-gold-200 bg-white p-3 shadow-sm">
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            className="rounded border border-navy-100 px-2 py-1.5 text-sm text-navy-900 focus:border-gold-400 focus:outline-none"
+            value={pkg.id ?? ""}
+            onChange={(e) => e.target.value && onLoad(e.target.value)}
+          >
+            <option value="" disabled>
+              {pkg.name ? `${pkg.name} (belum disimpan)` : "-- Pilih paket tersimpan --"}
             </option>
-          ))}
-        </select>
-        <div className="ml-auto flex gap-2">
-          <button
-            onClick={() => pkg.id && onSelect(pkg.id)}
-            className="rounded-md border border-navy-200 px-3 py-1.5 text-sm text-navy-700 hover:bg-navy-50"
-          >
-            Edit
-          </button>
-          <button
-            onClick={() => exportPackagePdf(pkg)}
-            className="rounded-md bg-navy-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-navy-800"
-          >
-            ⬇️ PDF
-          </button>
-          <button
-            onClick={() => shareToWhatsApp(pkg)}
-            className="rounded-md bg-green-500 px-3 py-1.5 text-sm font-medium text-white hover:bg-green-600"
-          >
-            📱 WA
-          </button>
+            {packages.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name} ({p.participants} org)
+              </option>
+            ))}
+          </select>
+          <div className="ml-auto flex gap-2">
+            <button
+              onClick={onEdit}
+              className="rounded-md border border-navy-200 px-3 py-1.5 text-sm text-navy-700 hover:bg-navy-50"
+            >
+              Edit
+            </button>
+            <button
+              onClick={() => exportPackagePdf(pkg)}
+              className="rounded-md bg-navy-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-navy-800"
+            >
+              ⬇️ PDF
+            </button>
+            <button
+              onClick={() => shareToWhatsApp(pkg)}
+              className="rounded-md bg-green-500 px-3 py-1.5 text-sm font-medium text-white hover:bg-green-600"
+            >
+              📱 WA
+            </button>
+          </div>
         </div>
+        <p className="mt-2 text-xs text-navy-400">
+          Menampilkan data terkini dari form Input, termasuk perubahan yang belum disimpan.
+        </p>
       </div>
 
       <div className="rounded-xl bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 p-6 text-white shadow-md">

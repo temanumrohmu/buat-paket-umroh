@@ -34,7 +34,7 @@ export default function PackageApp({ initialList }: { initialList: PackageData[]
     if (res.ok) setList(await res.json());
   }
 
-  async function loadPackage(id: string) {
+  async function loadPackageData(id: string) {
     setError(null);
     const res = await fetch(`/api/packages/${id}`);
     if (!res.ok) {
@@ -43,6 +43,10 @@ export default function PackageApp({ initialList }: { initialList: PackageData[]
     }
     const data = await res.json();
     setPkg({ ...data, departureDate: toDateInputValue(data.departureDate) });
+  }
+
+  async function loadPackage(id: string) {
+    await loadPackageData(id);
     setView("input");
   }
 
@@ -438,7 +442,12 @@ export default function PackageApp({ initialList }: { initialList: PackageData[]
             </div>
           </>
         ) : (
-          <LaporanView packages={list} onSelect={loadPackage} />
+          <LaporanView
+            pkg={pkg}
+            packages={list}
+            onEdit={() => setView("input")}
+            onLoad={loadPackageData}
+          />
         )}
       </main>
     </div>
