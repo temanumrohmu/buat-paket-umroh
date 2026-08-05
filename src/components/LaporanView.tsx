@@ -48,10 +48,16 @@ export default function LaporanView({
               Edit
             </button>
             <button
-              onClick={() => exportPackagePdf(pkg)}
+              onClick={() => exportPackagePdf(pkg, { detailed: true })}
               className="rounded-md bg-navy-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-navy-800"
             >
               ⬇️ PDF
+            </button>
+            <button
+              onClick={() => exportPackagePdf(pkg, { detailed: false })}
+              className="rounded-md border border-navy-700 px-3 py-1.5 text-sm font-medium text-navy-800 hover:bg-navy-50"
+            >
+              ⬇️ PDF Ringkas
             </button>
             <button
               onClick={() => shareToWhatsApp(pkg)}

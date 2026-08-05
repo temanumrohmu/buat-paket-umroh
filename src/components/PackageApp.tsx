@@ -192,10 +192,16 @@ export default function PackageApp({ initialList }: { initialList: PackageData[]
               )}
               <div className="ml-auto flex gap-2">
                 <button
-                  onClick={() => exportPackagePdf(pkg)}
+                  onClick={() => exportPackagePdf(pkg, { detailed: true })}
                   className="rounded-md border border-navy-700 px-3 py-1.5 text-sm text-navy-800 hover:bg-navy-50"
                 >
                   Export PDF
+                </button>
+                <button
+                  onClick={() => exportPackagePdf(pkg, { detailed: false })}
+                  className="rounded-md border border-navy-700 px-3 py-1.5 text-sm text-navy-800 hover:bg-navy-50"
+                >
+                  PDF Ringkas
                 </button>
                 <button
                   onClick={() => shareToWhatsApp(pkg)}

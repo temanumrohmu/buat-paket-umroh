@@ -151,7 +151,8 @@ function rightAlignedMoney(
   doc.text(idr, rightX, y + boldSize * 0.42, { align: "right" });
 }
 
-export async function exportPackagePdf(pkg: PackageData) {
+export async function exportPackagePdf(pkg: PackageData, options?: { detailed?: boolean }) {
+  const detailed = options?.detailed ?? true;
   const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ unit: "mm", format: "a4" });
 
@@ -159,7 +160,7 @@ export async function exportPackagePdf(pkg: PackageData) {
   const rates: Rates = { exchangeRate: pkg.exchangeRate || 0, usdRate: pkg.usdRate || 0 };
   const hpp = calculateHpp(pkg);
   const trip = calculateTripLength({ ...pkg, departureDate: toDateInputValue(pkg.departureDate) });
-  const categories = buildInvoiceCategories(pkg, rates, participants);
+  const categories = detailed ? buildInvoiceCategories(pkg, rates, participants) : [];
   const invoiceNo = `BPU-${(pkg.id ?? Date.now().toString(36)).slice(-6).toUpperCase()}`;
 
   let logoDataUrl: string | null = null;
@@ -254,7 +255,16 @@ export async function exportPackagePdf(pkg: PackageData) {
 
   // Table header
   let y = infoY + infoH + 8;
-  function drawTableHeader() {
+
+  function ensureSpace(neededH: number) {
+    if (y + neededH > PAGE_H - 24) {
+      doc.addPage();
+      drawWatermark(doc);
+      y = MARGIN;
+    }
+  }
+
+  if (detailed) {
     doc.setFillColor(PDF_COLORS.navy900);
     doc.rect(MARGIN, y, CONTENT_W, 8, "F");
     doc.setFont("helvetica", "bold");
@@ -265,107 +275,100 @@ export async function exportPackagePdf(pkg: PackageData) {
     doc.text("HARGA/PAX", COL3_END, y + 5.3, { align: "right" });
     doc.text("TOTAL", COL4_END, y + 5.3, { align: "right" });
     y += 8;
-  }
-  drawTableHeader();
 
-  function ensureSpace(neededH: number) {
-    if (y + neededH > PAGE_H - 24) {
-      doc.addPage();
-      drawWatermark(doc);
-      y = MARGIN;
-    }
-  }
-
-  let zebraToggle = false;
-  for (const cat of categories) {
-    ensureSpace(10);
-    doc.setFillColor(PDF_COLORS.navy50);
-    doc.rect(MARGIN, y, CONTENT_W, 6.5, "F");
-    doc.setFillColor(PDF_COLORS.navy700);
-    doc.rect(MARGIN, y, 1.2, 6.5, "F");
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(7.5);
-    doc.setTextColor(PDF_COLORS.navy900);
-    doc.text(cat.label, COL1_X + 3, y + 4.5);
-    y += 6.5;
-    zebraToggle = false;
-
-    for (const item of cat.items) {
-      const compositionLines = item.compositionRows?.length
-        ? item.compositionRows.flatMap((row) => doc.splitTextToSize(`•  ${row}`, COL1_W - 6))
-        : [];
-      const titleLines = item.subtitle ? 2 : 1;
-      const rowH = 6 + titleLines * 4.2 + compositionLines.length * 4;
-
-      ensureSpace(rowH + 2);
-
-      doc.setFillColor(zebraToggle ? PDF_COLORS.zebra : PDF_COLORS.white);
-      doc.rect(MARGIN, y, CONTENT_W, rowH, "F");
-      zebraToggle = !zebraToggle;
-
-      let ty = y + 5;
+    let zebraToggle = false;
+    for (const cat of categories) {
+      ensureSpace(10);
+      doc.setFillColor(PDF_COLORS.navy50);
+      doc.rect(MARGIN, y, CONTENT_W, 6.5, "F");
+      doc.setFillColor(PDF_COLORS.navy700);
+      doc.rect(MARGIN, y, 1.2, 6.5, "F");
       doc.setFont("helvetica", "bold");
-      doc.setFontSize(8.5);
+      doc.setFontSize(7.5);
       doc.setTextColor(PDF_COLORS.navy900);
-      doc.text(item.title, COL1_X + 3, ty);
+      doc.text(cat.label, COL1_X + 3, y + 4.5);
+      y += 6.5;
+      zebraToggle = false;
 
-      if (item.subtitle) {
-        ty += 4.2;
-        doc.setFont("helvetica", "normal");
-        doc.setFontSize(7);
-        doc.setTextColor(PDF_COLORS.gray);
-        doc.text(item.subtitle, COL1_X + 3, ty);
+      for (const item of cat.items) {
+        const compositionLines = item.compositionRows?.length
+          ? item.compositionRows.flatMap((row) => doc.splitTextToSize(`•  ${row}`, COL1_W - 6))
+          : [];
+        const titleLines = item.subtitle ? 2 : 1;
+        const rowH = 6 + titleLines * 4.2 + compositionLines.length * 4;
+
+        ensureSpace(rowH + 2);
+
+        doc.setFillColor(zebraToggle ? PDF_COLORS.zebra : PDF_COLORS.white);
+        doc.rect(MARGIN, y, CONTENT_W, rowH, "F");
+        zebraToggle = !zebraToggle;
+
+        let ty = y + 5;
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(8.5);
+        doc.setTextColor(PDF_COLORS.navy900);
+        doc.text(item.title, COL1_X + 3, ty);
+
+        if (item.subtitle) {
+          ty += 4.2;
+          doc.setFont("helvetica", "normal");
+          doc.setFontSize(7);
+          doc.setTextColor(PDF_COLORS.gray);
+          doc.text(item.subtitle, COL1_X + 3, ty);
+        }
+
+        for (const line of compositionLines) {
+          ty += 4;
+          doc.setFont("helvetica", "normal");
+          doc.setFontSize(7);
+          doc.setTextColor(PDF_COLORS.navy500);
+          doc.text(line, COL1_X + 5, ty);
+        }
+
+        if (item.badge) {
+          doc.setFont("helvetica", "normal");
+          doc.setFontSize(7.5);
+          doc.setTextColor(PDF_COLORS.gray);
+          doc.text(item.badge, COL2_X + 3, y + 5);
+        }
+
+        rightAlignedMoney(doc, formatMoneySAR(item.perJamaahSAR), formatMoneyIDR(item.perJamaahIDR), COL3_END, y + 5, 8.5, PDF_COLORS.navy900);
+        rightAlignedMoney(doc, formatMoneySAR(item.totalSAR), formatMoneyIDR(item.totalIDR), COL4_END, y + 5, 9.5, PDF_COLORS.navy900);
+
+        y += rowH;
       }
-
-      for (const line of compositionLines) {
-        ty += 4;
-        doc.setFont("helvetica", "normal");
-        doc.setFontSize(7);
-        doc.setTextColor(PDF_COLORS.navy500);
-        doc.text(line, COL1_X + 5, ty);
-      }
-
-      if (item.badge) {
-        doc.setFont("helvetica", "normal");
-        doc.setFontSize(7.5);
-        doc.setTextColor(PDF_COLORS.gray);
-        doc.text(item.badge, COL2_X + 3, y + 5);
-      }
-
-      rightAlignedMoney(doc, formatMoneySAR(item.perJamaahSAR), formatMoneyIDR(item.perJamaahIDR), COL3_END, y + 5, 8.5, PDF_COLORS.navy900);
-      rightAlignedMoney(doc, formatMoneySAR(item.totalSAR), formatMoneyIDR(item.totalIDR), COL4_END, y + 5, 9.5, PDF_COLORS.navy900);
-
-      y += rowH;
     }
+
+    // Summary rows
+    ensureSpace(24);
+    doc.setFillColor(PDF_COLORS.navy50);
+    doc.rect(MARGIN, y, CONTENT_W, 11, "F");
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8);
+    doc.setTextColor(PDF_COLORS.navy900);
+    doc.text("SUBTOTAL HPP", COL1_X + 3, y + 5);
+    rightAlignedMoney(doc, formatMoneySAR(hpp.subtotalSAR / participants), formatMoneyIDR(hpp.subtotalIDR / participants), COL3_END, y + 5, 8, PDF_COLORS.navy900);
+    rightAlignedMoney(doc, formatMoneySAR(hpp.subtotalSAR), formatMoneyIDR(hpp.subtotalIDR), COL4_END, y + 5, 8.5, PDF_COLORS.navy900);
+    y += 11;
+
+    ensureSpace(12);
+    doc.setFillColor(PDF_COLORS.white);
+    doc.rect(MARGIN, y, CONTENT_W, 10, "F");
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8);
+    doc.setTextColor(PDF_COLORS.gray);
+    doc.text(`Jasa Kami (${pkg.marginPercent || 0}%)`, COL1_X + 3, y + 4.8);
+    rightAlignedMoney(doc, formatMoneySAR(hpp.marginSAR / participants), formatMoneyIDR(hpp.marginIDR / participants), COL3_END, y + 4.8, 7.5, PDF_COLORS.navy900);
+    rightAlignedMoney(doc, formatMoneySAR(hpp.marginSAR), formatMoneyIDR(hpp.marginIDR), COL4_END, y + 4.8, 8, PDF_COLORS.navy900);
+    y += 10;
+
+    doc.setDrawColor(PDF_COLORS.navy900);
+    doc.setLineWidth(0.6);
+    doc.line(MARGIN, y, MARGIN + CONTENT_W, y);
+    y += 4;
+  } else {
+    y += 4;
   }
-
-  // Summary rows
-  ensureSpace(24);
-  doc.setFillColor(PDF_COLORS.navy50);
-  doc.rect(MARGIN, y, CONTENT_W, 11, "F");
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(8);
-  doc.setTextColor(PDF_COLORS.navy900);
-  doc.text("SUBTOTAL HPP", COL1_X + 3, y + 5);
-  rightAlignedMoney(doc, formatMoneySAR(hpp.subtotalSAR / participants), formatMoneyIDR(hpp.subtotalIDR / participants), COL3_END, y + 5, 8, PDF_COLORS.navy900);
-  rightAlignedMoney(doc, formatMoneySAR(hpp.subtotalSAR), formatMoneyIDR(hpp.subtotalIDR), COL4_END, y + 5, 8.5, PDF_COLORS.navy900);
-  y += 11;
-
-  ensureSpace(12);
-  doc.setFillColor(PDF_COLORS.white);
-  doc.rect(MARGIN, y, CONTENT_W, 10, "F");
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(8);
-  doc.setTextColor(PDF_COLORS.gray);
-  doc.text(`Jasa Kami (${pkg.marginPercent || 0}%)`, COL1_X + 3, y + 4.8);
-  rightAlignedMoney(doc, formatMoneySAR(hpp.marginSAR / participants), formatMoneyIDR(hpp.marginIDR / participants), COL3_END, y + 4.8, 7.5, PDF_COLORS.navy900);
-  rightAlignedMoney(doc, formatMoneySAR(hpp.marginSAR), formatMoneyIDR(hpp.marginIDR), COL4_END, y + 4.8, 8, PDF_COLORS.navy900);
-  y += 10;
-
-  doc.setDrawColor(PDF_COLORS.navy900);
-  doc.setLineWidth(0.6);
-  doc.line(MARGIN, y, MARGIN + CONTENT_W, y);
-  y += 4;
 
   // Harga per jamaah box
   ensureSpace(22);
@@ -385,7 +388,7 @@ export async function exportPackagePdf(pkg: PackageData) {
   doc.setFont("helvetica", "normal");
   doc.setFontSize(7);
   doc.setTextColor(PDF_COLORS.navy300);
-  doc.text(`Sudah termasuk jasa ${pkg.marginPercent || 0}%`, COL4_END, y + 6, { align: "right" });
+  doc.text(detailed ? `Sudah termasuk jasa ${pkg.marginPercent || 0}%` : "Sudah termasuk biaya jasa", COL4_END, y + 6, { align: "right" });
   doc.setFont("helvetica", "bold");
   doc.setFontSize(14);
   doc.setTextColor(PDF_COLORS.gold400);
@@ -418,7 +421,8 @@ export async function exportPackagePdf(pkg: PackageData) {
 
   drawFooter(doc);
 
-  doc.save(`BPU-${(pkg.name || "paket").replace(/\s+/g, "-")}.pdf`);
+  const suffix = detailed ? "" : "-Ringkasan";
+  doc.save(`BPU-${(pkg.name || "paket").replace(/\s+/g, "-")}${suffix}.pdf`);
 }
 
 export function shareToWhatsApp(pkg: PackageData) {
