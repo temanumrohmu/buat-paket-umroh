@@ -81,6 +81,43 @@ export default function PackageApp({ initialList }: { initialList: PackageData[]
     }
   }
 
+  // Salin paket tersimpan ke form sebagai draft baru (belum disimpan, id dilepas).
+  function duplicatePackage() {
+    setError(null);
+    setPkg({ ...pkg, id: undefined, name: `${pkg.name} (Salinan)` });
+  }
+
+  // Simpan isi form saat ini (termasuk edit) sebagai paket baru; paket asli tidak berubah.
+  async function saveAsNew() {
+    const suggested = pkg.id ? `${pkg.name} (Salinan)` : pkg.name;
+    const input = prompt("Simpan sebagai paket baru dengan nama:", suggested);
+    if (input === null) return;
+    const newName = input.trim();
+    if (!newName) {
+      setError("Nama paket wajib diisi");
+      return;
+    }
+    setSaving(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/packages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...pkg, id: undefined, name: newName }),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        setError(body.error || "Gagal menyimpan paket baru");
+        return;
+      }
+      const saved = await res.json();
+      setPkg({ ...saved, departureDate: toDateInputValue(saved.departureDate) });
+      await refreshList();
+    } finally {
+      setSaving(false);
+    }
+  }
+
   async function deletePackage() {
     if (!pkg.id) return;
     if (!confirm(`Hapus paket "${pkg.name}"?`)) return;
@@ -182,6 +219,23 @@ export default function PackageApp({ initialList }: { initialList: PackageData[]
               >
                 {saving ? "Menyimpan..." : "Simpan"}
               </button>
+              {pkg.id && (
+                <>
+                  <button
+                    onClick={duplicatePackage}
+                    className="rounded-md border border-navy-200 px-3 py-1.5 text-sm text-navy-700 hover:bg-navy-50"
+                  >
+                    Salin Paket
+                  </button>
+                  <button
+                    onClick={saveAsNew}
+                    disabled={saving}
+                    className="rounded-md border border-gold-500 px-3 py-1.5 text-sm font-medium text-navy-900 hover:bg-gold-50 disabled:opacity-50"
+                  >
+                    Simpan Sebagai Baru
+                  </button>
+                </>
+              )}
               {pkg.id && (
                 <button
                   onClick={deletePackage}
