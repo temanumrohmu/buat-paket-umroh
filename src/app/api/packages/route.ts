@@ -45,6 +45,7 @@ export async function POST(request: NextRequest) {
       marginPercent: body.marginPercent || 0,
       exchangeRate: body.exchangeRate || 0,
       usdRate: body.usdRate || 0,
+      paidAmount: Math.max(0, body.paidAmount || 0),
       notes: body.notes || "",
       hotels: { create: body.hotels?.map(toHotelCreateInput) ?? [] },
       flights: { create: body.flights?.map(toFlightCreateInput) ?? [] },

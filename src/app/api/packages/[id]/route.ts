@@ -58,6 +58,7 @@ export async function PUT(request: NextRequest, ctx: RouteContext<"/api/packages
       marginPercent: body.marginPercent || 0,
       exchangeRate: body.exchangeRate || 0,
       usdRate: body.usdRate || 0,
+      paidAmount: Math.max(0, body.paidAmount || 0),
       notes: body.notes || "",
       hotels: {
         deleteMany: {},

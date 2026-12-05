@@ -105,6 +105,7 @@ export interface PackageData {
   marginPercent: number;
   exchangeRate: number;
   usdRate: number;
+  paidAmount: number;
   notes: string;
   hotels: HotelItem[];
   flights: FlightItem[];
@@ -224,6 +225,7 @@ export function emptyPackage(): PackageData {
     marginPercent: 15,
     exchangeRate: 4300,
     usdRate: 15800,
+    paidAmount: 0,
     notes: "",
     hotels: [],
     flights: [],

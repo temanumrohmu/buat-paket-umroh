@@ -363,6 +363,24 @@ export default function PackageApp({ initialList }: { initialList: PackageData[]
                       />
                     </label>
 
+                    <label className="text-sm sm:col-span-2">
+                      <span className="mb-1 block text-navy-700">Pembayaran Diterima / DP (Rp)</span>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        placeholder="0"
+                        onFocus={(e) => e.target.select()}
+                        className="w-full rounded border border-navy-100 px-2 py-1.5 focus:border-gold-400 focus:outline-none sm:w-1/2"
+                        value={pkg.paidAmount ? new Intl.NumberFormat("id-ID").format(pkg.paidAmount) : ""}
+                        onChange={(e) =>
+                          setPkg({ ...pkg, paidAmount: Math.round(Number(e.target.value.replace(/\D/g, "")) || 0) })
+                        }
+                      />
+                      <span className="mt-1 block text-xs text-navy-400">
+                        Isi total yang sudah dibayar customer. Tercatat di Laporan, PDF, dan WhatsApp.
+                      </span>
+                    </label>
+
                     <div className="grid grid-cols-2 gap-3 rounded-md border border-navy-700 bg-navy-600 p-3 sm:col-span-2">
                       <label className="text-sm">
                         <span className="mb-1 block font-medium text-white">Kurs SAR → IDR</span>

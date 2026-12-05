@@ -1,7 +1,7 @@
 "use client";
 
 import type { PackageData } from "@/lib/types";
-import { calculateHpp, formatIDR, formatSAR } from "@/lib/calc";
+import { calculateHpp, calculatePayment, formatIDR, formatSAR } from "@/lib/calc";
 
 const sectionLabels: Record<string, string> = {
   hotels: "Hotel",
@@ -48,6 +48,7 @@ export default function SummaryPanel({
   saving: boolean;
 }) {
   const hpp = calculateHpp(pkg);
+  const payment = calculatePayment(pkg);
   const participants = Math.max(1, pkg.participants || 1);
 
   return (
@@ -87,6 +88,21 @@ export default function SummaryPanel({
           highlight
         />
       </div>
+
+      {payment.paidIDR > 0 && (
+        <div className="mt-3 rounded-md border border-gold-400/60 bg-navy-900 p-3 text-sm text-white">
+          <div className="flex justify-between">
+            <span className="text-navy-200">Sudah Dibayar (DP)</span>
+            <span className="font-semibold">{formatIDR(payment.paidIDR)}</span>
+          </div>
+          <div className="mt-1 flex justify-between">
+            <span className="text-navy-200">{payment.isPaidOff ? "Status" : "Sisa Pembayaran"}</span>
+            <span className="font-semibold text-gold-300">
+              {payment.isPaidOff ? "LUNAS" : formatIDR(payment.remainingIDR)}
+            </span>
+          </div>
+        </div>
+      )}
 
       <div className="mt-3 flex gap-2">
         <button

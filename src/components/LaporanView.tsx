@@ -1,6 +1,6 @@
 "use client";
 
-import { calculateHpp, type Rates } from "@/lib/calc";
+import { calculateHpp, calculatePayment, type Rates } from "@/lib/calc";
 import { calculateTripLength, toDateInputValue, type PackageData } from "@/lib/types";
 import { buildInvoiceCategories, formatMoneySAR, formatMoneyIDR, formatTripDateRange } from "@/lib/invoiceReport";
 import { exportPackagePdf, shareToWhatsApp } from "@/lib/export";
@@ -19,6 +19,7 @@ export default function LaporanView({
   const participants = Math.max(1, pkg.participants || 1);
   const rates: Rates = { exchangeRate: pkg.exchangeRate || 0, usdRate: pkg.usdRate || 0 };
   const hpp = calculateHpp(pkg);
+  const payment = calculatePayment(pkg);
   const trip = calculateTripLength({ ...pkg, departureDate: toDateInputValue(pkg.departureDate) });
   const categories = buildInvoiceCategories(pkg, rates, participants);
 
@@ -194,6 +195,21 @@ export default function LaporanView({
             <div className="text-xs text-navy-300">{formatMoneyIDR(hpp.perParticipantIDR)}</div>
           </div>
         </div>
+        {payment.paidIDR > 0 && (
+          <>
+            <div className="my-2 border-t border-navy-700" />
+            <div className="flex items-center justify-between py-1.5 text-sm">
+              <span className="text-navy-200">Sudah Dibayar (DP)</span>
+              <div className="font-semibold">{formatMoneyIDR(payment.paidIDR)}</div>
+            </div>
+            <div className="flex items-center justify-between py-1.5">
+              <span className="font-bold text-gold-300">{payment.isPaidOff ? "STATUS" : "SISA PEMBAYARAN"}</span>
+              <div className="text-lg font-bold text-gold-300">
+                {payment.isPaidOff ? "LUNAS" : formatMoneyIDR(payment.remainingIDR)}
+              </div>
+            </div>
+          </>
+        )}
       </div>
 
       <div className="pt-2 text-center text-xs text-navy-400">

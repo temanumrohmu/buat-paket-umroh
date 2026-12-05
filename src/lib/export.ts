@@ -1,5 +1,5 @@
 import { calculateTripLength, toDateInputValue, type PackageData } from "./types";
-import { calculateHpp, formatIDR, formatSAR, type Rates } from "./calc";
+import { calculateHpp, calculatePayment, formatIDR, formatSAR, type Rates } from "./calc";
 import { buildInvoiceCategories, formatMoneySAR, formatMoneyIDR, formatTripDateRange } from "./invoiceReport";
 
 const sectionLabels: Record<string, string> = {
@@ -29,6 +29,12 @@ export function buildSummaryLines(pkg: PackageData): string[] {
   lines.push(`Grand Total: ${formatSAR(hpp.grandTotalSAR)} (${formatIDR(hpp.grandTotalIDR)})`);
   lines.push("");
   lines.push(`Harga per Peserta: ${formatSAR(hpp.perParticipantSAR)} (${formatIDR(hpp.perParticipantIDR)})`);
+  const payment = calculatePayment(pkg);
+  if (payment.paidIDR > 0) {
+    lines.push("");
+    lines.push(`Sudah Dibayar (DP): ${formatIDR(payment.paidIDR)}`);
+    lines.push(payment.isPaidOff ? "Status: LUNAS" : `Sisa Pembayaran: ${formatIDR(payment.remainingIDR)}`);
+  }
   if (pkg.notes) {
     lines.push("");
     lines.push(`Catatan: ${pkg.notes}`);
@@ -420,6 +426,34 @@ export async function exportPackagePdf(pkg: PackageData, options?: { detailed?: 
   doc.setFontSize(12);
   doc.setTextColor(PDF_COLORS.gold500);
   doc.text(formatMoneySAR(hpp.grandTotalSAR), COL4_END, y + 13, { align: "right" });
+  y += 20;
+
+  // Pembayaran (DP) & sisa — hanya muncul jika sudah ada pembayaran tercatat
+  const payment = calculatePayment(pkg);
+  if (payment.paidIDR > 0) {
+    ensureSpace(20);
+    const halfW = (CONTENT_W - 4) / 2;
+    doc.setFillColor(PDF_COLORS.navy50);
+    doc.roundedRect(MARGIN, y, halfW, 16, 2, 2, "F");
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(7.5);
+    doc.setTextColor(PDF_COLORS.gray);
+    doc.text("SUDAH DIBAYAR (DP)", MARGIN + 4, y + 6);
+    doc.setFontSize(12);
+    doc.setTextColor(PDF_COLORS.navy900);
+    doc.text(formatMoneyIDR(payment.paidIDR), MARGIN + 4, y + 13);
+
+    const rx = MARGIN + halfW + 4;
+    doc.setFillColor(PDF_COLORS.navy900);
+    doc.roundedRect(rx, y, halfW, 16, 2, 2, "F");
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(7.5);
+    doc.setTextColor(PDF_COLORS.navy300);
+    doc.text(payment.isPaidOff ? "STATUS" : "SISA PEMBAYARAN", rx + 4, y + 6);
+    doc.setFontSize(12);
+    doc.setTextColor(PDF_COLORS.gold400);
+    doc.text(payment.isPaidOff ? "LUNAS" : formatMoneyIDR(payment.remainingIDR), rx + 4, y + 13);
+  }
 
   drawFooter(doc);
 

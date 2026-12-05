@@ -156,3 +156,17 @@ export function formatUSD(value: number): string {
     maximumFractionDigits: 2,
   }).format(value || 0);
 }
+
+export interface PaymentStatus {
+  paidIDR: number;
+  remainingIDR: number;
+  isPaidOff: boolean;
+}
+
+// Pembayaran (DP) dicatat dalam Rupiah; sisa = total tagihan - yang sudah dibayar.
+export function calculatePayment(pkg: PackageData): PaymentStatus {
+  const grandTotalIDR = calculateHpp(pkg).grandTotalIDR;
+  const paidIDR = Math.max(0, pkg.paidAmount || 0);
+  const remainingIDR = Math.max(0, grandTotalIDR - paidIDR);
+  return { paidIDR, remainingIDR, isPaidOff: paidIDR > 0 && remainingIDR === 0 };
+}
