@@ -3,6 +3,7 @@
 import { calculateHpp, calculatePayment, type Rates } from "@/lib/calc";
 import { calculateTripLength, toDateInputValue, type PackageData, type PaymentInfo } from "@/lib/types";
 import { buildInvoiceCategories, formatMoneySAR, formatMoneyIDR, formatTripDateRange, formatDisplayDateID } from "@/lib/invoiceReport";
+import { getTerms } from "@/lib/terms";
 import { exportPackagePdf, shareToWhatsApp } from "@/lib/export";
 
 export default function LaporanView({
@@ -259,6 +260,30 @@ export default function LaporanView({
           </div>
         </div>
       )}
+
+      {getTerms(pkg, payment.isPaidOff).map((group) => (
+        <div key={group.heading} className="overflow-hidden rounded-xl border border-navy-100 bg-white shadow-sm">
+          <h3 className="bg-navy-950 px-5 py-3 text-sm font-bold tracking-wide text-gold-300 uppercase">
+            {group.heading}
+          </h3>
+          <div className="space-y-3 p-5 text-sm text-navy-900">
+            {group.sections.map((section) => (
+              <div key={section.title || group.heading}>
+                {section.title && <div className="font-bold uppercase">{section.title}</div>}
+                {section.lines.length > 1 ? (
+                  <ul className="list-disc pl-5">
+                    {section.lines.map((line) => (
+                      <li key={line}>{line}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p>{section.lines[0]}</p>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
 
       <div className="pt-2 text-center text-xs text-navy-400">
         <p>Dokumen ini bersifat estimasi dan dapat berubah sesuai kondisi &amp; ketersediaan.</p>

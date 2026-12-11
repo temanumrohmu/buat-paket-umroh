@@ -1,6 +1,7 @@
 import { calculateTripLength, toDateInputValue, type PackageData, type PaymentInfo } from "./types";
 import { calculateHpp, calculatePayment, formatIDR, formatSAR, type Rates } from "./calc";
 import { buildInvoiceCategories, formatMoneySAR, formatMoneyIDR, formatTripDateRange, formatDisplayDateID } from "./invoiceReport";
+import { getTerms } from "./terms";
 
 const sectionLabels: Record<string, string> = {
   hotels: "Hotel",
@@ -557,6 +558,48 @@ export async function exportPackagePdf(
     doc.setTextColor(PDF_COLORS.gray);
     doc.text(info.note, MARGIN + 4, ry + 10);
     y += boxH;
+  }
+
+  // Syarat & ketentuan
+  y += 6;
+  for (const group of getTerms(pkg, payment.isPaidOff)) {
+    ensureSpace(24);
+    doc.setFillColor(PDF_COLORS.navy900);
+    doc.rect(MARGIN, y, CONTENT_W, 8, "F");
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(9);
+    doc.setTextColor(PDF_COLORS.gold400);
+    doc.text(group.heading.toUpperCase(), MARGIN + 4, y + 5.4);
+    y += 11;
+
+    for (const section of group.sections) {
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8);
+      const blocks: string[][] = section.lines.map((line) => doc.splitTextToSize(line, CONTENT_W - 12));
+      const textH = blocks.reduce((sum, block) => sum + block.length * 3.8, 0);
+      ensureSpace((section.title ? 4.5 : 0) + textH + 3);
+
+      if (section.title) {
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(8.5);
+        doc.setTextColor(PDF_COLORS.navy900);
+        doc.text(section.title.toUpperCase(), MARGIN + 4, y + 3);
+        y += 4.5;
+      }
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8);
+      doc.setTextColor(PDF_COLORS.navy950);
+      for (const block of blocks) {
+        if (section.title && section.lines.length > 1) doc.text("•", MARGIN + 4, y + 3);
+        const x = section.title && section.lines.length > 1 ? MARGIN + 8 : MARGIN + 4;
+        for (const text of block) {
+          doc.text(text, x, y + 3);
+          y += 3.8;
+        }
+      }
+      y += 3;
+    }
+    y += 3;
   }
 
   drawFooter(doc);
