@@ -265,3 +265,9 @@ export function calculateTripLength(pkg: Pick<PackageData, "departureDate" | "ni
 
   return { totalNights, totalDays, returnDate };
 }
+
+export interface PaymentInfo {
+  accounts: { bank: string; number: string }[];
+  holder: string;
+  note: string;
+}

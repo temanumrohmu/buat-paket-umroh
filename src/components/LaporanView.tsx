@@ -1,18 +1,20 @@
 "use client";
 
 import { calculateHpp, calculatePayment, type Rates } from "@/lib/calc";
-import { calculateTripLength, toDateInputValue, type PackageData } from "@/lib/types";
+import { calculateTripLength, toDateInputValue, type PackageData, type PaymentInfo } from "@/lib/types";
 import { buildInvoiceCategories, formatMoneySAR, formatMoneyIDR, formatTripDateRange } from "@/lib/invoiceReport";
 import { exportPackagePdf, shareToWhatsApp } from "@/lib/export";
 
 export default function LaporanView({
   pkg,
   packages,
+  paymentInfo,
   onEdit,
   onLoad,
 }: {
   pkg: PackageData;
   packages: PackageData[];
+  paymentInfo: PaymentInfo | null;
   onEdit: () => void;
   onLoad: (id: string) => void;
 }) {
@@ -49,13 +51,13 @@ export default function LaporanView({
               Edit
             </button>
             <button
-              onClick={() => exportPackagePdf(pkg, { detailed: true })}
+              onClick={() => exportPackagePdf(pkg, { detailed: true, paymentInfo })}
               className="rounded-md bg-navy-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-navy-800"
             >
               ⬇️ PDF
             </button>
             <button
-              onClick={() => exportPackagePdf(pkg, { detailed: false })}
+              onClick={() => exportPackagePdf(pkg, { detailed: false, paymentInfo })}
               className="rounded-md border border-navy-700 px-3 py-1.5 text-sm font-medium text-navy-800 hover:bg-navy-50"
             >
               ⬇️ PDF Ringkas
@@ -211,6 +213,27 @@ export default function LaporanView({
           </>
         )}
       </div>
+
+      {paymentInfo && !payment.isPaidOff && (
+        <div className="overflow-hidden rounded-xl border border-navy-100 bg-white shadow-sm">
+          <h3 className="bg-navy-950 px-5 py-3 text-sm font-bold tracking-wide text-gold-300 uppercase">
+            Konfirmasi Pembayaran
+          </h3>
+          <div className="space-y-3 p-5 text-sm text-navy-900">
+            <p>Konfirmasi pembayaran, silakan lakukan transfer ke:</p>
+            <dl className="grid grid-cols-[7rem_1fr] gap-y-1">
+              {paymentInfo.accounts.map((account) => (
+                <div key={account.bank} className="contents">
+                  <dt className="font-bold">{account.bank}</dt>
+                  <dd>{account.number}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="font-bold">Atas Nama: {paymentInfo.holder}</p>
+            <p className="text-navy-400">{paymentInfo.note}</p>
+          </div>
+        </div>
+      )}
 
       <div className="pt-2 text-center text-xs text-navy-400">
         <p>Dokumen ini bersifat estimasi dan dapat berubah sesuai kondisi &amp; ketersediaan.</p>

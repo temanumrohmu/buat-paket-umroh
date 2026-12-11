@@ -14,14 +14,26 @@ import HandlingSection from "@/components/sections/HandlingSection";
 import ConsumptionSection from "@/components/sections/ConsumptionSection";
 import SummaryPanel from "@/components/SummaryPanel";
 import LaporanView from "@/components/LaporanView";
-import { emptyPackage, toDateInputValue, calculateTripLength, type PackageData } from "@/lib/types";
+import {
+  emptyPackage,
+  toDateInputValue,
+  calculateTripLength,
+  type PackageData,
+  type PaymentInfo,
+} from "@/lib/types";
 import type { Rates } from "@/lib/calc";
 import { exportPackagePdf, shareToWhatsApp } from "@/lib/export";
 import { parseNumericInput } from "@/lib/number";
 
 type View = "input" | "laporan";
 
-export default function PackageApp({ initialList }: { initialList: PackageData[] }) {
+export default function PackageApp({
+  initialList,
+  paymentInfo,
+}: {
+  initialList: PackageData[];
+  paymentInfo: PaymentInfo | null;
+}) {
   const router = useRouter();
   const [view, setView] = useState<View>("input");
   const [pkg, setPkg] = useState<PackageData>(emptyPackage());
@@ -246,13 +258,13 @@ export default function PackageApp({ initialList }: { initialList: PackageData[]
               )}
               <div className="ml-auto flex gap-2">
                 <button
-                  onClick={() => exportPackagePdf(pkg, { detailed: true })}
+                  onClick={() => exportPackagePdf(pkg, { detailed: true, paymentInfo })}
                   className="rounded-md border border-navy-700 px-3 py-1.5 text-sm text-navy-800 hover:bg-navy-50"
                 >
                   Export PDF
                 </button>
                 <button
-                  onClick={() => exportPackagePdf(pkg, { detailed: false })}
+                  onClick={() => exportPackagePdf(pkg, { detailed: false, paymentInfo })}
                   className="rounded-md border border-navy-700 px-3 py-1.5 text-sm text-navy-800 hover:bg-navy-50"
                 >
                   PDF Ringkas
@@ -523,6 +535,7 @@ export default function PackageApp({ initialList }: { initialList: PackageData[]
           <LaporanView
             pkg={pkg}
             packages={list}
+            paymentInfo={paymentInfo}
             onEdit={() => setView("input")}
             onLoad={loadPackageData}
           />

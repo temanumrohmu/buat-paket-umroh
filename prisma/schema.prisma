@@ -157,3 +157,10 @@ model Consumption {
   pricingMode  PricingMode @default(TOTAL)
   createdAt  DateTime    @default(now())
 }
+
+// Pengaturan aplikasi (mis. info rekening di invoice). Nilainya sengaja disimpan
+// di database, bukan di kode, karena repo ini publik.
+model Setting {
+  key   String @id
+  value String
+}

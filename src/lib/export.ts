@@ -1,4 +1,4 @@
-import { calculateTripLength, toDateInputValue, type PackageData } from "./types";
+import { calculateTripLength, toDateInputValue, type PackageData, type PaymentInfo } from "./types";
 import { calculateHpp, calculatePayment, formatIDR, formatSAR, type Rates } from "./calc";
 import { buildInvoiceCategories, formatMoneySAR, formatMoneyIDR, formatTripDateRange } from "./invoiceReport";
 
@@ -157,7 +157,10 @@ function rightAlignedMoney(
   doc.text(idr, rightX, y + boldSize * 0.42, { align: "right" });
 }
 
-export async function exportPackagePdf(pkg: PackageData, options?: { detailed?: boolean }) {
+export async function exportPackagePdf(
+  pkg: PackageData,
+  options?: { detailed?: boolean; paymentInfo?: PaymentInfo | null },
+) {
   const detailed = options?.detailed ?? true;
   const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ unit: "mm", format: "a4" });
@@ -453,6 +456,47 @@ export async function exportPackagePdf(pkg: PackageData, options?: { detailed?: 
     doc.setFontSize(12);
     doc.setTextColor(PDF_COLORS.gold400);
     doc.text(payment.isPaidOff ? "LUNAS" : formatMoneyIDR(payment.remainingIDR), rx + 4, y + 13);
+    y += 20;
+  }
+
+  // Rekening tujuan transfer — tidak ditampilkan lagi kalau sudah lunas
+  const info = options?.paymentInfo;
+  if (info && !payment.isPaidOff) {
+    const boxH = 31 + info.accounts.length * 5.5;
+    ensureSpace(8 + boxH);
+    doc.setFillColor(PDF_COLORS.navy900);
+    doc.rect(MARGIN, y, CONTENT_W, 8, "F");
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(9);
+    doc.setTextColor(PDF_COLORS.gold400);
+    doc.text("KONFIRMASI PEMBAYARAN", MARGIN + 4, y + 5.4);
+    y += 8;
+
+    doc.setDrawColor(PDF_COLORS.navy100);
+    doc.setLineWidth(0.3);
+    doc.rect(MARGIN, y, CONTENT_W, boxH, "S");
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8.5);
+    doc.setTextColor(PDF_COLORS.navy950);
+    doc.text("Konfirmasi pembayaran, silakan lakukan transfer ke:", MARGIN + 4, y + 7);
+
+    let ry = y + 13.5;
+    for (const account of info.accounts) {
+      doc.setFont("helvetica", "bold");
+      doc.text(account.bank, MARGIN + 4, ry);
+      doc.setFont("helvetica", "normal");
+      doc.text(account.number, MARGIN + 45, ry);
+      ry += 5.5;
+    }
+
+    doc.setFont("helvetica", "bold");
+    doc.text(`Atas Nama: ${info.holder}`, MARGIN + 4, ry + 3);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(7.5);
+    doc.setTextColor(PDF_COLORS.gray);
+    doc.text(info.note, MARGIN + 4, ry + 10);
+    y += boxH;
   }
 
   drawFooter(doc);

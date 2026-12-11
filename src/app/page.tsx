@@ -2,7 +2,7 @@ import PackageApp from "@/components/PackageApp";
 import { prisma } from "@/lib/prisma";
 import { packageInclude } from "@/lib/package-include";
 import { requireAuthOrRedirect } from "@/lib/auth";
-import type { PackageData } from "@/lib/types";
+import type { PackageData, PaymentInfo } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -18,8 +18,17 @@ async function getInitialList(): Promise<PackageData[]> {
   }
 }
 
+async function getPaymentInfo(): Promise<PaymentInfo | null> {
+  try {
+    const setting = await prisma.setting.findUnique({ where: { key: "paymentInfo" } });
+    return setting ? (JSON.parse(setting.value) as PaymentInfo) : null;
+  } catch {
+    return null;
+  }
+}
+
 export default async function Home() {
   await requireAuthOrRedirect();
-  const initialList = await getInitialList();
-  return <PackageApp initialList={initialList} />;
+  const [initialList, paymentInfo] = await Promise.all([getInitialList(), getPaymentInfo()]);
+  return <PackageApp initialList={initialList} paymentInfo={paymentInfo} />;
 }
