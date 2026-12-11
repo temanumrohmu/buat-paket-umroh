@@ -590,8 +590,8 @@ export async function exportPackagePdf(
       doc.setFontSize(8);
       doc.setTextColor(PDF_COLORS.navy950);
       for (const block of blocks) {
-        if (section.title && section.lines.length > 1) doc.text("•", MARGIN + 4, y + 3);
-        const x = section.title && section.lines.length > 1 ? MARGIN + 8 : MARGIN + 4;
+        if (section.lines.length > 1) doc.text("•", MARGIN + 4, y + 3);
+        const x = section.lines.length > 1 ? MARGIN + 8 : MARGIN + 4;
         for (const text of block) {
           doc.text(text, x, y + 3);
           y += 3.8;

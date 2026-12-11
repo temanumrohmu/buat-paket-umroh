@@ -60,14 +60,10 @@ const HOTEL_TERMS: TermSection[] = [
       "Perubahan jumlah atau tipe kamar dapat diajukan paling lambat 7 hari sebelum kedatangan, dengan penyesuaian biaya ±10% dan sesuai ketersediaan.",
     ],
   },
-  {
-    title: "Parkir",
-    lines: ["Fasilitas parkir tersedia dengan biaya tambahan dan sesuai ketersediaan saat kedatangan."],
-  },
 ];
 
-// Ketentuan yang relevan dengan isi paket: harga bisa berubah selama belum lunas
-// (hotel & kereta cepat), lalu ketentuan reservasi bila ada hotel.
+// Ketentuan yang relevan dengan isi paket: catatan harga (hotel & kereta cepat) selama
+// belum lunas, lalu ketentuan reservasi bila ada hotel.
 export function getTerms(pkg: PackageData, isPaidOff: boolean): TermGroup[] {
   const hasHotel = pkg.hotels.length > 0;
   const hasTrain = pkg.transports.some(
@@ -75,19 +71,19 @@ export function getTerms(pkg: PackageData, isPaidOff: boolean): TermGroup[] {
   );
   const groups: TermGroup[] = [];
 
-  const volatile = [hasHotel && "hotel", hasTrain && "tiket Kereta Cepat Haramain"].filter(Boolean).join(" dan ");
-  if (volatile && !isPaidOff) {
-    groups.push({
-      heading: "Ketentuan Harga",
-      sections: [
-        {
-          title: "",
-          lines: [
-            `Harga ${volatile} mengikuti sistem aplikasi pemesanan dan dapat berubah sewaktu-waktu selama pembayaran belum lunas.`,
-          ],
-        },
-      ],
-    });
+  const priceLines: string[] = [];
+  if (hasHotel) {
+    priceLines.push(
+      "Harga hotel mengikuti sistem aplikasi pemesanan dan dapat berubah sewaktu-waktu selama belum dilakukan pembayaran.",
+    );
+  }
+  if (hasTrain) {
+    priceLines.push(
+      "Harga tiket Kereta Cepat Haramain mengikuti sistem aplikasi pemesanan dan dapat berubah sewaktu-waktu selama pembayaran belum lunas.",
+    );
+  }
+  if (priceLines.length > 0 && !isPaidOff) {
+    groups.push({ heading: "Ketentuan Harga", sections: [{ title: "", lines: priceLines }] });
   }
   if (hasHotel) groups.push({ heading: "Ketentuan Reservasi Hotel", sections: HOTEL_TERMS });
   return groups;
