@@ -98,6 +98,13 @@ export interface ConsumptionItem {
   pax?: number | null;
 }
 
+export interface PaymentItem {
+  id?: string;
+  date: string;
+  amount: number;
+  note: string;
+}
+
 export interface PackageData {
   id?: string;
   name: string;
@@ -109,6 +116,10 @@ export interface PackageData {
   exchangeRate: number;
   usdRate: number;
   paidAmount: number;
+  customerName: string;
+  customerPhone: string;
+  dueDate: string;
+  payments: PaymentItem[];
   notes: string;
   hotels: HotelItem[];
   flights: FlightItem[];
@@ -123,6 +134,14 @@ export interface PackageData {
 // Nested items coming back from the API carry server-only fields (packageId,
 // createdAt) that Prisma's nested `create` rejects. These pick only the
 // fields a client is allowed to write.
+export function toPaymentCreateInput(item: PaymentItem) {
+  return {
+    date: item.date ? new Date(item.date) : new Date(),
+    amount: item.amount,
+    note: item.note ?? "",
+  };
+}
+
 export function toHotelCreateInput(item: HotelItem) {
   return {
     city: item.city,
@@ -232,6 +251,10 @@ export function emptyPackage(): PackageData {
     exchangeRate: 4300,
     usdRate: 15800,
     paidAmount: 0,
+    customerName: "",
+    customerPhone: "",
+    dueDate: "",
+    payments: [],
     notes: "",
     hotels: [],
     flights: [],
@@ -276,4 +299,14 @@ export interface PaymentInfo {
   accounts: { bank: string; number: string }[];
   holder: string;
   note: string;
+}
+
+// Data dari API membawa tanggal ISO lengkap; input form butuh YYYY-MM-DD.
+export function fromApiPackage(data: PackageData): PackageData {
+  return {
+    ...data,
+    departureDate: toDateInputValue(data.departureDate),
+    dueDate: toDateInputValue(data.dueDate),
+    payments: (data.payments ?? []).map((p) => ({ ...p, date: toDateInputValue(p.date) })),
+  };
 }

@@ -14,8 +14,10 @@ import HandlingSection from "@/components/sections/HandlingSection";
 import ConsumptionSection from "@/components/sections/ConsumptionSection";
 import SummaryPanel from "@/components/SummaryPanel";
 import LaporanView from "@/components/LaporanView";
+import PaymentSection from "@/components/PaymentSection";
 import {
   emptyPackage,
+  fromApiPackage,
   toDateInputValue,
   calculateTripLength,
   type PackageData,
@@ -54,7 +56,7 @@ export default function PackageApp({
       return;
     }
     const data = await res.json();
-    setPkg({ ...data, departureDate: toDateInputValue(data.departureDate) });
+    setPkg(fromApiPackage(data));
   }
 
   async function loadPackage(id: string) {
@@ -86,7 +88,7 @@ export default function PackageApp({
         return;
       }
       const saved = await res.json();
-      setPkg({ ...saved, departureDate: toDateInputValue(saved.departureDate) });
+      setPkg(fromApiPackage(saved));
       await refreshList();
     } finally {
       setSaving(false);
@@ -96,7 +98,16 @@ export default function PackageApp({
   // Salin paket tersimpan ke form sebagai draft baru (belum disimpan, id dilepas).
   function duplicatePackage() {
     setError(null);
-    setPkg({ ...pkg, id: undefined, name: `${pkg.name} (Salinan)` });
+    // Data customer & pembayaran milik paket asli, jadi tidak ikut disalin.
+    setPkg({
+      ...pkg,
+      id: undefined,
+      name: `${pkg.name} (Salinan)`,
+      customerName: "",
+      customerPhone: "",
+      dueDate: "",
+      payments: [],
+    });
   }
 
   // Simpan isi form saat ini (termasuk edit) sebagai paket baru; paket asli tidak berubah.
@@ -109,13 +120,28 @@ export default function PackageApp({
       setError("Nama paket wajib diisi");
       return;
     }
+    // Bawa hanya yang baru diketik di form; data customer & pembayaran yang sudah
+    // tersimpan di paket asli tidak ikut ke paket baru.
+    const original = list.find((p) => p.id === pkg.id);
+    const unchanged =
+      !!original &&
+      pkg.customerName === original.customerName &&
+      pkg.customerPhone === original.customerPhone &&
+      pkg.dueDate === toDateInputValue(original.dueDate);
+    const draft: PackageData = {
+      ...pkg,
+      id: undefined,
+      name: newName,
+      payments: pkg.payments.filter((p) => !p.id),
+      ...(unchanged ? { customerName: "", customerPhone: "", dueDate: "" } : {}),
+    };
     setSaving(true);
     setError(null);
     try {
       const res = await fetch("/api/packages", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...pkg, id: undefined, name: newName }),
+        body: JSON.stringify(draft),
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
@@ -123,7 +149,7 @@ export default function PackageApp({
         return;
       }
       const saved = await res.json();
-      setPkg({ ...saved, departureDate: toDateInputValue(saved.departureDate) });
+      setPkg(fromApiPackage(saved));
       await refreshList();
     } finally {
       setSaving(false);
@@ -297,6 +323,27 @@ export default function PackageApp({
                         onChange={(e) => setPkg({ ...pkg, name: e.target.value })}
                       />
                     </label>
+                    <div className="grid grid-cols-1 gap-3 sm:col-span-full sm:grid-cols-2">
+                      <label className="text-sm">
+                        <span className="mb-1 block text-navy-700">Nama Customer</span>
+                        <input
+                          className="w-full rounded border border-navy-100 px-2 py-1.5 focus:border-gold-400 focus:outline-none"
+                          placeholder="cth. Bapak Ahmad"
+                          value={pkg.customerName}
+                          onChange={(e) => setPkg({ ...pkg, customerName: e.target.value })}
+                        />
+                      </label>
+                      <label className="text-sm">
+                        <span className="mb-1 block text-navy-700">No. WhatsApp Customer</span>
+                        <input
+                          type="tel"
+                          className="w-full rounded border border-navy-100 px-2 py-1.5 focus:border-gold-400 focus:outline-none"
+                          placeholder="cth. 0812xxxxxxxx"
+                          value={pkg.customerPhone}
+                          onChange={(e) => setPkg({ ...pkg, customerPhone: e.target.value })}
+                        />
+                      </label>
+                    </div>
                     <div className="grid grid-cols-2 gap-3">
                       <label className="text-sm">
                         <span className="mb-1 block text-navy-700">Tgl Berangkat</span>
@@ -375,23 +422,11 @@ export default function PackageApp({
                       />
                     </label>
 
-                    <label className="text-sm sm:col-span-2">
-                      <span className="mb-1 block text-navy-700">Pembayaran Diterima / DP (Rp)</span>
-                      <input
-                        type="text"
-                        inputMode="numeric"
-                        placeholder="0"
-                        onFocus={(e) => e.target.select()}
-                        className="w-full rounded border border-navy-100 px-2 py-1.5 focus:border-gold-400 focus:outline-none sm:w-1/2"
-                        value={pkg.paidAmount ? new Intl.NumberFormat("id-ID").format(pkg.paidAmount) : ""}
-                        onChange={(e) =>
-                          setPkg({ ...pkg, paidAmount: Math.round(Number(e.target.value.replace(/\D/g, "")) || 0) })
-                        }
-                      />
-                      <span className="mt-1 block text-xs text-navy-400">
-                        Isi total yang sudah dibayar customer. Tercatat di Laporan, PDF, dan WhatsApp.
-                      </span>
-                    </label>
+                    <PaymentSection
+                      payments={pkg.payments}
+                      dueDate={pkg.dueDate}
+                      onChange={(patch) => setPkg({ ...pkg, ...patch })}
+                    />
 
                     <div className="grid grid-cols-2 gap-3 rounded-md border border-navy-700 bg-navy-600 p-3 sm:col-span-2">
                       <label className="text-sm">

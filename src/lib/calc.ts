@@ -168,10 +168,10 @@ export interface PaymentStatus {
   isPaidOff: boolean;
 }
 
-// Pembayaran (DP) dicatat dalam Rupiah; sisa = total tagihan - yang sudah dibayar.
+// Pembayaran dicatat dalam Rupiah; sisa = total tagihan - jumlah semua pembayaran.
 export function calculatePayment(pkg: PackageData): PaymentStatus {
   const grandTotalIDR = calculateHpp(pkg).grandTotalIDR;
-  const paidIDR = Math.max(0, pkg.paidAmount || 0);
+  const paidIDR = (pkg.payments ?? []).reduce((sum, p) => sum + (p.amount || 0), 0);
   const remainingIDR = Math.max(0, grandTotalIDR - paidIDR);
   return { paidIDR, remainingIDR, isPaidOff: paidIDR > 0 && remainingIDR === 0 };
 }

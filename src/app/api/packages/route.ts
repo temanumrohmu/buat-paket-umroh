@@ -11,6 +11,7 @@ import {
   toGuideCreateInput,
   toHandlingCreateInput,
   toConsumptionCreateInput,
+  toPaymentCreateInput,
   type PackageData,
 } from "@/lib/types";
 
@@ -35,6 +36,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Nama paket wajib diisi" }, { status: 400 });
   }
 
+  const payments = (body.payments ?? []).filter((p) => p.amount > 0);
+
   const created = await prisma.package.create({
     data: {
       name: body.name,
@@ -45,7 +48,11 @@ export async function POST(request: NextRequest) {
       marginPercent: body.marginPercent || 0,
       exchangeRate: body.exchangeRate || 0,
       usdRate: body.usdRate || 0,
-      paidAmount: Math.max(0, body.paidAmount || 0),
+      paidAmount: payments.reduce((sum, p) => sum + p.amount, 0),
+      customerName: body.customerName?.trim() ?? "",
+      customerPhone: body.customerPhone?.trim() ?? "",
+      dueDate: body.dueDate ? new Date(body.dueDate) : null,
+      payments: { create: payments.map(toPaymentCreateInput) },
       notes: body.notes || "",
       hotels: { create: body.hotels?.map(toHotelCreateInput) ?? [] },
       flights: { create: body.flights?.map(toFlightCreateInput) ?? [] },

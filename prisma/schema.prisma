@@ -32,7 +32,10 @@ model Package {
   marginPercent Float     @default(0)
   exchangeRate  Float     @default(4300)
   usdRate       Float     @default(15800)
-  paidAmount    Float     @default(0)
+  paidAmount    Float     @default(0) // = jumlah semua Payment, diisi server
+  customerName  String    @default("")
+  customerPhone String    @default("")
+  dueDate       DateTime? // jatuh tempo pelunasan
   notes         String?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
@@ -45,6 +48,7 @@ model Package {
   additionals  AdditionalService[]
   handlings    Handling[]
   consumptions Consumption[]
+  payments     Payment[]
 }
 
 model Hotel {
@@ -166,4 +170,16 @@ model Consumption {
 model Setting {
   key   String @id
   value String
+}
+
+model Payment {
+  id        String   @id @default(cuid())
+  package   Package  @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  packageId String
+  date      DateTime
+  amount    Float
+  note      String   @default("")
+  createdAt DateTime @default(now())
+
+  @@index([packageId])
 }

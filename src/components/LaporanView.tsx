@@ -2,7 +2,7 @@
 
 import { calculateHpp, calculatePayment, type Rates } from "@/lib/calc";
 import { calculateTripLength, toDateInputValue, type PackageData, type PaymentInfo } from "@/lib/types";
-import { buildInvoiceCategories, formatMoneySAR, formatMoneyIDR, formatTripDateRange } from "@/lib/invoiceReport";
+import { buildInvoiceCategories, formatMoneySAR, formatMoneyIDR, formatTripDateRange, formatDisplayDateID } from "@/lib/invoiceReport";
 import { exportPackagePdf, shareToWhatsApp } from "@/lib/export";
 
 export default function LaporanView({
@@ -84,6 +84,13 @@ export default function LaporanView({
           </div>
         </div>
         <div className="mb-4 h-0.5 w-16 bg-gold-400" />
+        {pkg.customerName && (
+          <div className="mb-4">
+            <div className="text-xs tracking-wide text-navy-300 uppercase">Kepada Yth.</div>
+            <div className="text-lg font-bold text-gold-300">{pkg.customerName}</div>
+            {pkg.customerPhone && <div className="text-sm text-navy-200">{pkg.customerPhone}</div>}
+          </div>
+        )}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <div className="text-xs tracking-wide text-navy-300 uppercase">Paket</div>
@@ -200,8 +207,20 @@ export default function LaporanView({
         {payment.paidIDR > 0 && (
           <>
             <div className="my-2 border-t border-navy-700" />
+            <div className="py-1 text-xs font-semibold tracking-wide text-navy-300 uppercase">Riwayat Pembayaran</div>
+            {pkg.payments
+              .filter((p) => p.amount > 0)
+              .map((p, i) => (
+                <div key={p.id ?? i} className="flex items-center justify-between gap-3 py-1 text-sm">
+                  <span className="text-navy-200">
+                    {formatDisplayDateID(p.date)}
+                    {p.note && ` · ${p.note}`}
+                  </span>
+                  <span className="whitespace-nowrap">{formatMoneyIDR(p.amount)}</span>
+                </div>
+              ))}
             <div className="flex items-center justify-between py-1.5 text-sm">
-              <span className="text-navy-200">Sudah Dibayar (DP)</span>
+              <span className="text-navy-200">Sudah Dibayar</span>
               <div className="font-semibold">{formatMoneyIDR(payment.paidIDR)}</div>
             </div>
             <div className="flex items-center justify-between py-1.5">
@@ -211,6 +230,12 @@ export default function LaporanView({
               </div>
             </div>
           </>
+        )}
+        {pkg.dueDate && !payment.isPaidOff && (
+          <div className="flex items-center justify-between py-1 text-sm">
+            <span className="text-navy-200">Jatuh Tempo Pelunasan</span>
+            <span className="font-semibold">{formatDisplayDateID(pkg.dueDate)}</span>
+          </div>
         )}
       </div>
 

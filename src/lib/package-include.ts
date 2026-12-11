@@ -7,4 +7,5 @@ export const packageInclude = {
   additionals: true,
   handlings: true,
   consumptions: true,
+  payments: { orderBy: { date: "asc" } },
 } as const;

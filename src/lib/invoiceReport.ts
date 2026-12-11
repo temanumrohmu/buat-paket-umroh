@@ -25,7 +25,7 @@ export function formatMoneyIDR(value: number): string {
   return `Rp ${new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(value || 0)}`;
 }
 
-function formatDisplayDateID(value: string): string {
+export function formatDisplayDateID(value: string): string {
   const [year, month, day] = value.split("-").map(Number);
   if (!year || !month || !day) return "-";
   return `${day} ${MONTHS_ID[month - 1]} ${year}`;

@@ -1,6 +1,6 @@
 import { calculateTripLength, toDateInputValue, type PackageData, type PaymentInfo } from "./types";
 import { calculateHpp, calculatePayment, formatIDR, formatSAR, type Rates } from "./calc";
-import { buildInvoiceCategories, formatMoneySAR, formatMoneyIDR, formatTripDateRange } from "./invoiceReport";
+import { buildInvoiceCategories, formatMoneySAR, formatMoneyIDR, formatTripDateRange, formatDisplayDateID } from "./invoiceReport";
 
 const sectionLabels: Record<string, string> = {
   hotels: "Hotel",
@@ -16,6 +16,10 @@ const sectionLabels: Record<string, string> = {
 export function buildSummaryLines(pkg: PackageData): string[] {
   const hpp = calculateHpp(pkg);
   const lines: string[] = [];
+  if (pkg.customerName) {
+    lines.push(`Kepada Yth. ${pkg.customerName}`);
+    lines.push("");
+  }
   lines.push(`Paket: ${pkg.name || "(tanpa nama)"}`);
   lines.push(`Peserta: ${pkg.participants || 1} orang`);
   lines.push("");
@@ -32,8 +36,15 @@ export function buildSummaryLines(pkg: PackageData): string[] {
   const payment = calculatePayment(pkg);
   if (payment.paidIDR > 0) {
     lines.push("");
-    lines.push(`Sudah Dibayar (DP): ${formatIDR(payment.paidIDR)}`);
+    lines.push("Riwayat Pembayaran:");
+    for (const p of pkg.payments.filter((item) => item.amount > 0)) {
+      lines.push(`- ${formatDisplayDateID(p.date)}${p.note ? ` (${p.note})` : ""}: ${formatIDR(p.amount)}`);
+    }
+    lines.push(`Sudah Dibayar: ${formatIDR(payment.paidIDR)}`);
     lines.push(payment.isPaidOff ? "Status: LUNAS" : `Sisa Pembayaran: ${formatIDR(payment.remainingIDR)}`);
+  }
+  if (pkg.dueDate && !payment.isPaidOff) {
+    lines.push(`Jatuh Tempo Pelunasan: ${formatDisplayDateID(pkg.dueDate)}`);
   }
   if (pkg.notes) {
     lines.push("");
@@ -229,8 +240,25 @@ export async function exportPackagePdf(
   doc.text("Umrah Private", PAGE_W - MARGIN, 36, { align: "right" });
 
   // Info bar
-  const infoY = headerH + 7;
-  const infoH = 22;
+  let infoY = headerH + 7;
+  if (pkg.customerName) {
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8);
+    doc.setTextColor(PDF_COLORS.gray);
+    doc.text("Kepada Yth.", MARGIN, infoY + 1);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(12);
+    doc.setTextColor(PDF_COLORS.navy900);
+    doc.text(pkg.customerName, MARGIN, infoY + 6.5);
+    if (pkg.customerPhone) {
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8);
+      doc.setTextColor(PDF_COLORS.gray);
+      doc.text(pkg.customerPhone, MARGIN, infoY + 11);
+    }
+    infoY += 15;
+  }
+  const infoH = 26;
   doc.setFillColor(PDF_COLORS.navy50);
   doc.roundedRect(MARGIN, infoY, CONTENT_W, infoH, 2, 2, "F");
 
@@ -433,6 +461,29 @@ export async function exportPackagePdf(
 
   // Pembayaran (DP) & sisa — hanya muncul jika sudah ada pembayaran tercatat
   const payment = calculatePayment(pkg);
+  const history = (pkg.payments ?? []).filter((item) => item.amount > 0);
+  if (history.length > 0) {
+    ensureSpace(14);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8);
+    doc.setTextColor(PDF_COLORS.navy900);
+    doc.text("RIWAYAT PEMBAYARAN", MARGIN + 4, y + 4);
+    y += 6;
+    for (const item of history) {
+      ensureSpace(6);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8);
+      doc.setTextColor(PDF_COLORS.navy950);
+      doc.text(formatDisplayDateID(item.date), MARGIN + 4, y + 4);
+      doc.text(doc.splitTextToSize(item.note || "-", 100)[0], MARGIN + 36, y + 4);
+      doc.text(formatMoneyIDR(item.amount), COL4_END - 4, y + 4, { align: "right" });
+      doc.setDrawColor(PDF_COLORS.navy100);
+      doc.setLineWidth(0.2);
+      doc.line(MARGIN, y + 6, MARGIN + CONTENT_W, y + 6);
+      y += 6;
+    }
+    y += 4;
+  }
   if (payment.paidIDR > 0) {
     ensureSpace(20);
     const halfW = (CONTENT_W - 4) / 2;
@@ -441,7 +492,7 @@ export async function exportPackagePdf(
     doc.setFont("helvetica", "bold");
     doc.setFontSize(7.5);
     doc.setTextColor(PDF_COLORS.gray);
-    doc.text("SUDAH DIBAYAR (DP)", MARGIN + 4, y + 6);
+    doc.text("SUDAH DIBAYAR", MARGIN + 4, y + 6);
     doc.setFontSize(12);
     doc.setTextColor(PDF_COLORS.navy900);
     doc.text(formatMoneyIDR(payment.paidIDR), MARGIN + 4, y + 13);
@@ -457,6 +508,15 @@ export async function exportPackagePdf(
     doc.setTextColor(PDF_COLORS.gold400);
     doc.text(payment.isPaidOff ? "LUNAS" : formatMoneyIDR(payment.remainingIDR), rx + 4, y + 13);
     y += 20;
+  }
+
+  if (pkg.dueDate && !payment.isPaidOff) {
+    ensureSpace(9);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8.5);
+    doc.setTextColor(PDF_COLORS.navy900);
+    doc.text(`Jatuh Tempo Pelunasan: ${formatDisplayDateID(pkg.dueDate)}`, MARGIN + 4, y + 4);
+    y += 9;
   }
 
   // Rekening tujuan transfer — tidak ditampilkan lagi kalau sudah lunas
@@ -505,8 +565,18 @@ export async function exportPackagePdf(
   doc.save(`BPU-${(pkg.name || "paket").replace(/\s+/g, "-")}${suffix}.pdf`);
 }
 
+// wa.me butuh format internasional tanpa "+". Nomor lokal 08xx / 8xx dianggap Indonesia.
+// Kosong = WhatsApp meminta pilih kontak sendiri.
+export function toWhatsAppNumber(phone: string | undefined): string {
+  const digits = (phone ?? "").replace(/\D/g, "");
+  if (digits.startsWith("00")) return digits.slice(2);
+  if (digits.startsWith("0")) return `62${digits.slice(1)}`;
+  if (digits.startsWith("8")) return `62${digits}`;
+  return digits;
+}
+
 export function shareToWhatsApp(pkg: PackageData) {
   const text = buildSummaryLines(pkg).join("\n");
-  const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+  const url = `https://wa.me/${toWhatsAppNumber(pkg.customerPhone)}?text=${encodeURIComponent(text)}`;
   window.open(url, "_blank", "noopener,noreferrer");
 }

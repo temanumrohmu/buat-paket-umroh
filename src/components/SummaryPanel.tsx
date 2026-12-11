@@ -92,7 +92,7 @@ export default function SummaryPanel({
       {payment.paidIDR > 0 && (
         <div className="mt-3 rounded-md border border-gold-400/60 bg-navy-900 p-3 text-sm text-white">
           <div className="flex justify-between">
-            <span className="text-navy-200">Sudah Dibayar (DP)</span>
+            <span className="text-navy-200">Sudah Dibayar</span>
             <span className="font-semibold">{formatIDR(payment.paidIDR)}</span>
           </div>
           <div className="mt-1 flex justify-between">
