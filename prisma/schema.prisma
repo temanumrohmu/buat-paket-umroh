@@ -87,6 +87,7 @@ model DocumentCost {
   price      Float       @default(0)
   currency     Currency    @default(SAR)
   pricingMode  PricingMode @default(PER_PERSON)
+  pax          Int? // null = ikut Package.participants
   createdAt  DateTime    @default(now())
 }
 
@@ -142,6 +143,7 @@ model Handling {
   price      Float       @default(0)
   currency     Currency    @default(SAR)
   pricingMode  PricingMode @default(TOTAL)
+  pax          Int? // null = ikut Package.participants
   createdAt  DateTime    @default(now())
 }
 
@@ -155,6 +157,7 @@ model Consumption {
   price      Float       @default(0)
   currency     Currency    @default(SAR)
   pricingMode  PricingMode @default(TOTAL)
+  pax          Int? // null = ikut Package.participants
   createdAt  DateTime    @default(now())
 }
 

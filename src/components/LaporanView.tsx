@@ -153,7 +153,7 @@ export default function LaporanView({
                       </div>
                       <div className="text-right">
                         <div className="text-[10px] font-semibold tracking-wide text-navy-400 uppercase">
-                          Total ({participants} Jamaah)
+                          Total ({item.paxCount ?? participants} Jamaah)
                         </div>
                         <div className="font-semibold text-navy-900">{formatMoneySAR(item.totalSAR)}</div>
                         <div className="text-xs text-navy-500">{formatMoneyIDR(item.totalIDR)}</div>

@@ -40,6 +40,7 @@ export interface DocumentItem {
   price: number;
   currency: Currency;
   pricingMode: PricingMode;
+  pax?: number | null;
 }
 
 export interface TransportItem {
@@ -83,6 +84,7 @@ export interface HandlingItem {
   price: number;
   currency: Currency;
   pricingMode: PricingMode;
+  pax?: number | null;
 }
 
 export interface ConsumptionItem {
@@ -93,6 +95,7 @@ export interface ConsumptionItem {
   price: number;
   currency: Currency;
   pricingMode: PricingMode;
+  pax?: number | null;
 }
 
 export interface PackageData {
@@ -164,6 +167,7 @@ export function toDocumentCreateInput(item: DocumentItem) {
     price: item.price,
     currency: item.currency,
     pricingMode: item.pricingMode,
+    pax: item.pax || null,
   };
 }
 
@@ -201,6 +205,7 @@ export function toHandlingCreateInput(item: HandlingItem) {
     price: item.price,
     currency: item.currency,
     pricingMode: item.pricingMode,
+    pax: item.pax || null,
   };
 }
 
@@ -212,6 +217,7 @@ export function toConsumptionCreateInput(item: ConsumptionItem) {
     price: item.price,
     currency: item.currency,
     pricingMode: item.pricingMode,
+    pax: item.pax || null,
   };
 }
 

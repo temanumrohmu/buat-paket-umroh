@@ -4,6 +4,7 @@ import { CURRENCY_LABELS, type Currency, type ConsumptionItem, type PricingMode 
 import { consumptionTotal, type Rates } from "@/lib/calc";
 import { CONSUMPTION_PRESETS, type ConsumptionPreset } from "@/lib/consumptionPresets";
 import { parseNumericInput } from "@/lib/number";
+import PaxField from "./PaxField";
 
 const CURRENCIES = Object.keys(CURRENCY_LABELS) as Currency[];
 
@@ -66,7 +67,9 @@ function PriceFields({
   item,
   onUpdate,
   showDays,
+  participants,
 }: {
+  participants: number;
   item: ConsumptionItem;
   onUpdate: (patch: Partial<ConsumptionItem>) => void;
   showDays: boolean;
@@ -75,7 +78,7 @@ function PriceFields({
     <div className="space-y-3">
       <PricingModeToggle value={item.pricingMode} onChange={(pricingMode) => onUpdate({ pricingMode })} />
       <label className="block text-sm">
-        <span className="mb-1 block text-navy-700">Harga Total</span>
+        <span className="mb-1 block text-navy-700">{item.pricingMode === "TOTAL" ? "Harga Total" : "Harga/Pax"}</span>
         <div className="flex gap-2">
           <input
             type="text"
@@ -98,6 +101,9 @@ function PriceFields({
           </select>
         </div>
       </label>
+      {item.pricingMode === "PER_PERSON" && (
+        <PaxField value={item.pax} participants={participants} onChange={(pax) => onUpdate({ pax })} />
+      )}
       {showDays && (
         <label className="block text-sm">
           <span className="mb-1 block text-navy-700">Jumlah Hari</span>
@@ -179,6 +185,7 @@ export default function ConsumptionSection({
             {active && item && (
               <div className="border-t border-gold-100 bg-gold-50/40 p-3">
                 <PriceFields
+                  participants={participants}
                   item={item}
                   onUpdate={(patch) => updateByPresetKey(preset.key, patch)}
                   showDays={preset.hasDays}
@@ -205,7 +212,7 @@ export default function ConsumptionSection({
                 />
                 <RemoveButton onClick={() => removeByIndex(idx)} />
               </div>
-              <PriceFields item={item} onUpdate={(patch) => updateByIndex(idx, patch)} showDays={false} />
+              <PriceFields participants={participants} item={item} onUpdate={(patch) => updateByIndex(idx, patch)} showDays={false} />
               <div className="mt-2 text-right text-sm font-semibold text-navy-800">
                 Subtotal: {consumptionTotal(item, participants, rates).toLocaleString("en-US")} SAR
               </div>

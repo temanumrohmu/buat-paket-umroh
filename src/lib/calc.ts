@@ -24,6 +24,11 @@ export function toSAR(price: number, currency: Currency, rates: Rates): number {
   return (price * rates.usdRate) / rates.exchangeRate;
 }
 
+// Jumlah pax yang dikenai harga per orang: angka khusus item, atau jumlah pax paket.
+export function itemPax(item: { pax?: number | null }, participants: number): number {
+  return item.pax || participants;
+}
+
 export function hotelTotal(item: HotelItem, rates: Rates): number {
   return toSAR(item.ratePerNight, item.currency, rates) * item.nights * item.rooms;
 }
@@ -35,7 +40,7 @@ export function flightTotal(item: FlightItem, participants: number, rates: Rates
 
 export function documentTotal(item: DocumentItem, participants: number, rates: Rates): number {
   const priceSAR = toSAR(item.price, item.currency, rates);
-  return item.pricingMode === "TOTAL" ? priceSAR * item.qty : priceSAR * participants;
+  return item.pricingMode === "TOTAL" ? priceSAR * item.qty : priceSAR * itemPax(item, participants);
 }
 
 export function transportTotal(item: TransportItem, participants: number, rates: Rates): number {
@@ -55,12 +60,12 @@ export function additionalTotal(item: AdditionalItem, participants: number, rate
 
 export function handlingTotal(item: HandlingItem, participants: number, rates: Rates): number {
   const priceSAR = toSAR(item.price, item.currency, rates);
-  return item.pricingMode === "TOTAL" ? priceSAR : priceSAR * participants;
+  return item.pricingMode === "TOTAL" ? priceSAR : priceSAR * itemPax(item, participants);
 }
 
 export function consumptionTotal(item: ConsumptionItem, participants: number, rates: Rates): number {
   const priceSAR = toSAR(item.price, item.currency, rates) * (item.days || 1);
-  return item.pricingMode === "TOTAL" ? priceSAR : priceSAR * participants;
+  return item.pricingMode === "TOTAL" ? priceSAR : priceSAR * itemPax(item, participants);
 }
 
 export interface SectionSubtotal {

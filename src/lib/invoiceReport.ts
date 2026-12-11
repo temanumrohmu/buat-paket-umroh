@@ -7,6 +7,7 @@ import {
   additionalTotal,
   handlingTotal,
   consumptionTotal,
+  itemPax,
   type Rates,
 } from "./calc";
 import { calculateTripLength, toDateInputValue, type PackageData } from "./types";
@@ -42,6 +43,7 @@ export interface InvoiceLineItem {
   title: string;
   subtitle?: string;
   badge?: string;
+  paxCount?: number; // hanya diisi untuk item per orang dengan jumlah pax khusus
   compositionRows?: string[];
   perJamaahSAR: number;
   perJamaahIDR: number;
@@ -112,11 +114,13 @@ export function buildInvoiceCategories(pkg: PackageData, rates: Rates, participa
       label: "DOKUMEN",
       items: pkg.documents.map((item) => {
         const totalSAR = documentTotal(item, participants, rates);
+        const pax = item.pricingMode === "PER_PERSON" ? itemPax(item, participants) : participants;
         return {
           title: item.label,
-          badge: badgeForPricing(item.pricingMode, participants),
-          perJamaahSAR: totalSAR / participants,
-          perJamaahIDR: (totalSAR / participants) * idrRate,
+          badge: badgeForPricing(item.pricingMode, pax),
+          paxCount: pax !== participants ? pax : undefined,
+          perJamaahSAR: totalSAR / pax,
+          perJamaahIDR: (totalSAR / pax) * idrRate,
           totalSAR,
           totalIDR: totalSAR * idrRate,
         };
@@ -150,11 +154,13 @@ export function buildInvoiceCategories(pkg: PackageData, rates: Rates, participa
       label: "HANDLING",
       items: pkg.handlings.map((item) => {
         const totalSAR = handlingTotal(item, participants, rates);
+        const pax = item.pricingMode === "PER_PERSON" ? itemPax(item, participants) : participants;
         return {
           title: item.label,
-          badge: badgeForPricing(item.pricingMode, participants),
-          perJamaahSAR: totalSAR / participants,
-          perJamaahIDR: (totalSAR / participants) * idrRate,
+          badge: badgeForPricing(item.pricingMode, pax),
+          paxCount: pax !== participants ? pax : undefined,
+          perJamaahSAR: totalSAR / pax,
+          perJamaahIDR: (totalSAR / pax) * idrRate,
           totalSAR,
           totalIDR: totalSAR * idrRate,
         };
@@ -169,12 +175,16 @@ export function buildInvoiceCategories(pkg: PackageData, rates: Rates, participa
       label: "KONSUMSI",
       items: pkg.consumptions.map((item) => {
         const totalSAR = consumptionTotal(item, participants, rates);
-        const badge = item.days > 1 ? `${item.days} hari` : badgeForPricing(item.pricingMode, participants);
+        const pax = item.pricingMode === "PER_PERSON" ? itemPax(item, participants) : participants;
+        const paxBadge = badgeForPricing(item.pricingMode, pax);
+        const customPax = pax !== participants ? paxBadge : undefined;
+        const badge = item.days > 1 ? [`${item.days} hari`, customPax].filter(Boolean).join(" · ") : paxBadge;
         return {
           title: item.label,
           badge,
-          perJamaahSAR: totalSAR / participants,
-          perJamaahIDR: (totalSAR / participants) * idrRate,
+          paxCount: pax !== participants ? pax : undefined,
+          perJamaahSAR: totalSAR / pax,
+          perJamaahIDR: (totalSAR / pax) * idrRate,
           totalSAR,
           totalIDR: totalSAR * idrRate,
         };

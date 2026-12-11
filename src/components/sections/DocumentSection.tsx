@@ -4,6 +4,7 @@ import { CURRENCY_LABELS, type Currency, type DocumentItem } from "@/lib/types";
 import { documentTotal, type Rates } from "@/lib/calc";
 import { DOCUMENT_PRESETS, type DocumentPreset } from "@/lib/documentPresets";
 import { parseNumericInput } from "@/lib/number";
+import PaxField from "./PaxField";
 
 const CURRENCIES = Object.keys(CURRENCY_LABELS) as Currency[];
 
@@ -35,7 +36,9 @@ function RemoveButton({ onClick }: { onClick: () => void }) {
 function PriceFields({
   item,
   onUpdate,
+  participants,
 }: {
+  participants: number;
   item: DocumentItem;
   onUpdate: (patch: Partial<DocumentItem>) => void;
 }) {
@@ -65,6 +68,9 @@ function PriceFields({
           </select>
         </div>
       </label>
+      {item.pricingMode === "PER_PERSON" && (
+        <PaxField value={item.pax} participants={participants} onChange={(pax) => onUpdate({ pax })} />
+      )}
       <label className="block text-sm">
         <span className="mb-1 block text-navy-700">Catatan</span>
         <input
@@ -141,7 +147,7 @@ export default function DocumentSection({
             </label>
             {active && item && (
               <div className="border-t border-gold-100 bg-gold-50/40 p-3">
-                <PriceFields item={item} onUpdate={(patch) => updateByPresetKey(preset.key, patch)} />
+                <PriceFields participants={participants} item={item} onUpdate={(patch) => updateByPresetKey(preset.key, patch)} />
                 <div className="mt-2 text-right text-sm font-semibold text-navy-800">
                   Subtotal: {documentTotal(item, participants, rates).toLocaleString("en-US")} SAR
                 </div>
@@ -164,7 +170,7 @@ export default function DocumentSection({
                 />
                 <RemoveButton onClick={() => removeByIndex(idx)} />
               </div>
-              <PriceFields item={item} onUpdate={(patch) => updateByIndex(idx, patch)} />
+              <PriceFields participants={participants} item={item} onUpdate={(patch) => updateByIndex(idx, patch)} />
               <div className="mt-2 text-right text-sm font-semibold text-navy-800">
                 Subtotal: {documentTotal(item, participants, rates).toLocaleString("en-US")} SAR
               </div>

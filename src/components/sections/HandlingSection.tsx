@@ -9,6 +9,7 @@ import {
   type HandlingPreset,
 } from "@/lib/handlingPresets";
 import { parseNumericInput } from "@/lib/number";
+import PaxField from "./PaxField";
 
 const CURRENCIES = Object.keys(CURRENCY_LABELS) as Currency[];
 
@@ -74,7 +75,9 @@ function PriceFields({
   item,
   onUpdate,
   totalLabel,
+  participants,
 }: {
+  participants: number;
   item: HandlingItem;
   onUpdate: (patch: Partial<HandlingItem>) => void;
   totalLabel: string;
@@ -111,6 +114,9 @@ function PriceFields({
           </select>
         </div>
       </label>
+      {!isTotal && (
+        <PaxField value={item.pax} participants={participants} onChange={(pax) => onUpdate({ pax })} />
+      )}
       <label className="block text-sm">
         <span className="mb-1 block text-navy-700">Catatan</span>
         <input
@@ -202,6 +208,7 @@ export default function HandlingSection({
                     {active && item && (
                       <div className="border-t border-gold-100 bg-gold-50/40 p-3">
                         <PriceFields
+                          participants={participants}
                           item={item}
                           onUpdate={(patch) => updateByPresetKey(preset.key, patch)}
                           totalLabel="Total Sesi"
@@ -232,7 +239,7 @@ export default function HandlingSection({
                 />
                 <RemoveButton onClick={() => removeByIndex(idx)} />
               </div>
-              <PriceFields item={item} onUpdate={(patch) => updateByIndex(idx, patch)} totalLabel="Total" />
+              <PriceFields participants={participants} item={item} onUpdate={(patch) => updateByIndex(idx, patch)} totalLabel="Total" />
               <div className="mt-2 text-right text-sm font-semibold text-navy-800">
                 Subtotal: {handlingTotal(item, participants, rates).toLocaleString("en-US")} SAR
               </div>
