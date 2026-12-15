@@ -54,6 +54,7 @@ export interface TransportItem {
   price: number;
   currency: Currency;
   pricingMode: PricingMode;
+  pax?: number | null;
 }
 
 export interface GuideItem {
@@ -201,6 +202,7 @@ export function toTransportCreateInput(item: TransportItem) {
     price: item.price,
     currency: item.currency,
     pricingMode: item.pricingMode,
+    pax: item.pax || null,
   };
 }
 

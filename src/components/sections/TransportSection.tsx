@@ -10,6 +10,7 @@ import {
   type TransportPreset,
 } from "@/lib/transportPresets";
 import { parseNumericInput } from "@/lib/number";
+import PaxField from "./PaxField";
 
 const CURRENCIES = Object.keys(CURRENCY_LABELS) as Currency[];
 
@@ -148,6 +149,10 @@ function VehicleFields({
         )}
       </div>
 
+      {item.pricingMode === "PER_PERSON" && (
+        <PaxField value={item.pax} participants={participants} onChange={(pax) => onUpdate({ pax })} />
+      )}
+
       <label className="block text-sm">
         <span className="mb-1 block text-navy-700">Catatan</span>
         <textarea
@@ -205,6 +210,9 @@ function PerOrangFields({
           </select>
         </label>
       </div>
+      {item.pricingMode === "PER_PERSON" && (
+        <PaxField value={item.pax} participants={participants} onChange={(pax) => onUpdate({ pax })} />
+      )}
       <div className="text-right text-sm font-semibold text-navy-800">
         Subtotal: {transportTotal(item, participants, rates).toLocaleString("en-US")} SAR
       </div>
@@ -298,6 +306,12 @@ function CustomRouteFields({
         )}
       </div>
 
+      {item.pricingMode === "PER_PERSON" && (
+        <div className="mt-2">
+          <PaxField value={item.pax} participants={participants} onChange={(pax) => onUpdate({ pax })} />
+        </div>
+      )}
+
       <div className="mt-2 text-right text-sm font-semibold text-navy-800">
         Subtotal: {transportTotal(item, participants, rates).toLocaleString("en-US")} SAR
       </div>
@@ -367,6 +381,12 @@ function CustomItemFields({
           </select>
         </label>
       </div>
+
+      {item.pricingMode === "PER_PERSON" && (
+        <div className="mt-2">
+          <PaxField value={item.pax} participants={participants} onChange={(pax) => onUpdate({ pax })} />
+        </div>
+      )}
 
       <div className="mt-2 text-right text-sm font-semibold text-navy-800">
         Subtotal: {transportTotal(item, participants, rates).toLocaleString("en-US")} SAR

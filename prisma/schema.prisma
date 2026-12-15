@@ -108,6 +108,7 @@ model Transport {
   price       Float       @default(0)
   currency     Currency    @default(SAR)
   pricingMode  PricingMode @default(TOTAL)
+  pax          Int? // null = ikut Package.participants
   createdAt  DateTime    @default(now())
 }
 

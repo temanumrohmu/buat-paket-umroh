@@ -135,11 +135,13 @@ export function buildInvoiceCategories(pkg: PackageData, rates: Rates, participa
       label: "TRANSPORTASI",
       items: pkg.transports.map((item) => {
         const totalSAR = transportTotal(item, participants, rates);
+        const pax = item.pricingMode === "PER_PERSON" ? itemPax(item, participants) : participants;
         return {
           title: item.label,
-          badge: badgeForPricing(item.pricingMode, participants),
-          perJamaahSAR: totalSAR / participants,
-          perJamaahIDR: (totalSAR / participants) * idrRate,
+          badge: badgeForPricing(item.pricingMode, pax),
+          paxCount: pax !== participants ? pax : undefined,
+          perJamaahSAR: totalSAR / pax,
+          perJamaahIDR: (totalSAR / pax) * idrRate,
           totalSAR,
           totalIDR: totalSAR * idrRate,
         };

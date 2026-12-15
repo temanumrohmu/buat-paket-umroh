@@ -45,7 +45,7 @@ export function documentTotal(item: DocumentItem, participants: number, rates: R
 
 export function transportTotal(item: TransportItem, participants: number, rates: Rates): number {
   const priceSAR = toSAR(item.price, item.currency, rates);
-  return item.pricingMode === "TOTAL" ? priceSAR * item.qty : priceSAR * participants;
+  return item.pricingMode === "TOTAL" ? priceSAR * item.qty : priceSAR * itemPax(item, participants);
 }
 
 export function guideTotal(item: GuideItem, participants: number, rates: Rates): number {
