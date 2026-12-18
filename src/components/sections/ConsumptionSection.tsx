@@ -5,6 +5,7 @@ import { consumptionTotal, type Rates } from "@/lib/calc";
 import { CONSUMPTION_PRESETS, type ConsumptionPreset } from "@/lib/consumptionPresets";
 import { parseNumericInput } from "@/lib/number";
 import PaxField from "./PaxField";
+import DecimalInput from "./DecimalInput";
 
 const CURRENCIES = Object.keys(CURRENCY_LABELS) as Currency[];
 
@@ -80,14 +81,7 @@ function PriceFields({
       <label className="block text-sm">
         <span className="mb-1 block text-navy-700">{item.pricingMode === "TOTAL" ? "Harga Total" : "Harga/Pax"}</span>
         <div className="flex gap-2">
-          <input
-            type="text"
-            inputMode="decimal"
-            onFocus={(e) => e.target.select()}
-            className="w-full rounded border border-navy-100 px-2 py-1.5 text-sm focus:border-gold-400 focus:outline-none"
-            value={item.price}
-            onChange={(e) => onUpdate({ price: parseNumericInput(e.target.value) })}
-          />
+          <DecimalInput value={item.price} onValueChange={(v) => onUpdate({ price: v })} />
           <select
             className="rounded border border-navy-100 px-2 py-1.5 text-sm focus:border-gold-400 focus:outline-none"
             value={item.currency}

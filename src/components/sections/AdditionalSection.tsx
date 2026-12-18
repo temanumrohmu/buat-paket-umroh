@@ -3,6 +3,7 @@
 import { CURRENCY_LABELS, type AdditionalItem, type Currency, type PricingMode } from "@/lib/types";
 import { additionalTotal, type Rates } from "@/lib/calc";
 import { parseNumericInput } from "@/lib/number";
+import DecimalInput from "./DecimalInput";
 
 const CURRENCIES = Object.keys(CURRENCY_LABELS) as Currency[];
 
@@ -88,14 +89,7 @@ export default function AdditionalSection({
               <label className="text-sm">
                 <span className="mb-1 block text-navy-700">{isTotal ? "Harga Total" : "Harga/Pax"}</span>
                 <div className="flex gap-2">
-                  <input
-                    type="text"
-                    inputMode="decimal"
-                    onFocus={(e) => e.target.select()}
-                    className="w-full rounded border border-navy-100 bg-white px-2 py-1.5 text-sm focus:border-gold-400 focus:outline-none"
-                    value={item.price}
-                    onChange={(e) => update(index, { price: parseNumericInput(e.target.value) })}
-                  />
+                  <DecimalInput value={item.price} onValueChange={(v) => update(index, { price: v })} />
                   <select
                     className="rounded border border-navy-100 bg-white px-2 py-1.5 text-sm focus:border-gold-400 focus:outline-none"
                     value={item.currency}

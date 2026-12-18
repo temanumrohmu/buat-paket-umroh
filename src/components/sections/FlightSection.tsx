@@ -3,6 +3,7 @@
 import { CURRENCY_LABELS, type Currency, type FlightItem, type PricingMode } from "@/lib/types";
 import { flightTotal, formatSAR, toSAR, type Rates } from "@/lib/calc";
 import { parseNumericInput } from "@/lib/number";
+import DecimalInput from "./DecimalInput";
 
 const CURRENCIES = Object.keys(CURRENCY_LABELS) as Currency[];
 
@@ -90,14 +91,7 @@ export default function FlightSection({
                 <span className="mb-1 block text-navy-700">
                   {isTotal ? "Total Harga Tiket" : "Harga per Pax"}
                 </span>
-                <input
-                  type="text"
-                  inputMode="decimal"
-                  onFocus={(e) => e.target.select()}
-                  className="w-full rounded border border-navy-100 px-2 py-1.5 text-sm focus:border-gold-400 focus:outline-none"
-                  value={item.price}
-                  onChange={(e) => update(index, { price: parseNumericInput(e.target.value) })}
-                />
+                <DecimalInput value={item.price} onValueChange={(v) => update(index, { price: v })} />
               </label>
               <label className="text-sm">
                 <span className="mb-1 block text-navy-700">Mata Uang</span>

@@ -26,6 +26,7 @@ import {
 import type { Rates } from "@/lib/calc";
 import { exportPackagePdf, shareToWhatsApp } from "@/lib/export";
 import { parseNumericInput } from "@/lib/number";
+import DecimalInput from "./sections/DecimalInput";
 
 type View = "input" | "laporan";
 
@@ -412,14 +413,7 @@ export default function PackageApp({
 
                     <label className="text-sm sm:col-span-2">
                       <span className="mb-1 block text-navy-700">Margin Keuntungan (%)</span>
-                      <input
-                        type="text"
-                        inputMode="decimal"
-                        onFocus={(e) => e.target.select()}
-                        className="w-full rounded border border-navy-100 px-2 py-1.5 focus:border-gold-400 focus:outline-none sm:w-1/2"
-                        value={pkg.marginPercent}
-                        onChange={(e) => setPkg({ ...pkg, marginPercent: parseNumericInput(e.target.value) })}
-                      />
+                      <DecimalInput value={pkg.marginPercent} onValueChange={(v) => setPkg({ ...pkg, marginPercent: v })} />
                     </label>
 
                     <PaymentSection
@@ -431,25 +425,11 @@ export default function PackageApp({
                     <div className="grid grid-cols-2 gap-3 rounded-md border border-navy-700 bg-navy-600 p-3 sm:col-span-2">
                       <label className="text-sm">
                         <span className="mb-1 block font-medium text-white">Kurs SAR → IDR</span>
-                        <input
-                          type="text"
-                          inputMode="decimal"
-                          onFocus={(e) => e.target.select()}
-                          className="w-full rounded border border-navy-700 bg-white px-2 py-1.5 focus:border-gold-400 focus:outline-none"
-                          value={pkg.exchangeRate}
-                          onChange={(e) => setPkg({ ...pkg, exchangeRate: parseNumericInput(e.target.value) })}
-                        />
+                        <DecimalInput value={pkg.exchangeRate} onValueChange={(v) => setPkg({ ...pkg, exchangeRate: v })} />
                       </label>
                       <label className="text-sm">
                         <span className="mb-1 block font-medium text-white">Kurs USD → IDR</span>
-                        <input
-                          type="text"
-                          inputMode="decimal"
-                          onFocus={(e) => e.target.select()}
-                          className="w-full rounded border border-navy-700 bg-white px-2 py-1.5 focus:border-gold-400 focus:outline-none"
-                          value={pkg.usdRate}
-                          onChange={(e) => setPkg({ ...pkg, usdRate: parseNumericInput(e.target.value) })}
-                        />
+                        <DecimalInput value={pkg.usdRate} onValueChange={(v) => setPkg({ ...pkg, usdRate: v })} />
                       </label>
                     </div>
 

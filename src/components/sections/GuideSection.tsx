@@ -3,6 +3,7 @@
 import { CURRENCY_LABELS, type Currency, type GuideItem, type PricingMode } from "@/lib/types";
 import { guideTotal, type Rates } from "@/lib/calc";
 import { parseNumericInput } from "@/lib/number";
+import DecimalInput from "./DecimalInput";
 
 const CURRENCIES = Object.keys(CURRENCY_LABELS) as Currency[];
 
@@ -127,14 +128,7 @@ export default function GuideSection({
               Fee/Hari — {isMainTotal ? "Total" : "Per Pax"}
             </span>
             <div className="flex gap-2">
-              <input
-                type="text"
-                inputMode="decimal"
-                onFocus={(e) => e.target.select()}
-                className="w-full rounded border border-navy-100 px-2 py-1.5 text-sm focus:border-gold-400 focus:outline-none"
-                value={mainItem.rate}
-                onChange={(e) => updateMain({ rate: parseNumericInput(e.target.value) })}
-              />
+              <DecimalInput value={mainItem.rate} onValueChange={(v) => updateMain({ rate: v })} />
               <select
                 className="rounded border border-navy-100 px-2 py-1.5 text-sm focus:border-gold-400 focus:outline-none"
                 value={mainItem.currency}
@@ -200,14 +194,7 @@ export default function GuideSection({
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <label className="text-sm">
                 <span className="mb-1 block text-navy-700">{isTotal ? "Harga Total" : "Harga per Pax"}</span>
-                <input
-                  type="text"
-                  inputMode="decimal"
-                  onFocus={(e) => e.target.select()}
-                  className="w-full rounded border border-navy-100 bg-white px-2 py-1.5 text-sm focus:border-gold-400 focus:outline-none"
-                  value={item.rate}
-                  onChange={(e) => updateCustom(offsetIndex, { rate: parseNumericInput(e.target.value) })}
-                />
+                <DecimalInput value={item.rate} onValueChange={(v) => updateCustom(offsetIndex, { rate: v })} />
               </label>
               <label className="text-sm">
                 <span className="mb-1 block text-navy-700">Mata Uang</span>

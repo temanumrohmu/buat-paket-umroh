@@ -3,6 +3,7 @@
 import { CURRENCY_LABELS, type Currency, type HotelItem } from "@/lib/types";
 import { hotelTotal, type Rates } from "@/lib/calc";
 import { parseNumericInput } from "@/lib/number";
+import DecimalInput from "./DecimalInput";
 
 const CURRENCIES = Object.keys(CURRENCY_LABELS) as Currency[];
 const STAR_OPTIONS = [1, 2, 3, 4, 5];
@@ -189,14 +190,7 @@ export default function HotelSection({
                 <label className="text-sm">
                   <span className="mb-1 block text-navy-700">Harga / Kamar / Malam</span>
                   <div className="flex gap-2">
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      onFocus={(e) => e.target.select()}
-                      className="w-full rounded border border-navy-100 px-2 py-1.5 text-sm focus:border-gold-400 focus:outline-none"
-                      value={item.ratePerNight}
-                      onChange={(e) => updateRow(idx, { ratePerNight: parseNumericInput(e.target.value) })}
-                    />
+                    <DecimalInput value={item.ratePerNight} onValueChange={(v) => updateRow(idx, { ratePerNight: v })} />
                     <CurrencyToggle
                       value={item.currency}
                       onChange={(currency) => updateRow(idx, { currency })}

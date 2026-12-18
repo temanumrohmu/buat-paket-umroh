@@ -11,6 +11,7 @@ import {
 } from "@/lib/transportPresets";
 import { parseNumericInput } from "@/lib/number";
 import PaxField from "./PaxField";
+import DecimalInput from "./DecimalInput";
 
 const CURRENCIES = Object.keys(CURRENCY_LABELS) as Currency[];
 
@@ -111,14 +112,7 @@ function VehicleFields({
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         <label className="text-sm">
           <span className="mb-1 block text-navy-700">Harga Sewa/Unit</span>
-          <input
-            type="text"
-            inputMode="decimal"
-            onFocus={(e) => e.target.select()}
-            className="w-full rounded border border-navy-100 px-2 py-1.5 text-sm focus:border-gold-400 focus:outline-none"
-            value={item.price}
-            onChange={(e) => onUpdate({ price: parseNumericInput(e.target.value) })}
-          />
+          <DecimalInput value={item.price} onValueChange={(v) => onUpdate({ price: v })} />
         </label>
         <label className="text-sm">
           <span className="mb-1 block text-navy-700">Mata Uang</span>
@@ -186,14 +180,7 @@ function PerOrangFields({
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <label className="text-sm">
           <span className="mb-1 block text-navy-700">Harga per Orang</span>
-          <input
-            type="text"
-            inputMode="decimal"
-            onFocus={(e) => e.target.select()}
-            className="w-full rounded border border-navy-100 px-2 py-1.5 text-sm focus:border-gold-400 focus:outline-none"
-            value={item.price}
-            onChange={(e) => onUpdate({ price: parseNumericInput(e.target.value) })}
-          />
+          <DecimalInput value={item.price} onValueChange={(v) => onUpdate({ price: v })} />
         </label>
         <label className="text-sm">
           <span className="mb-1 block text-navy-700">Mata Uang</span>
@@ -268,14 +255,7 @@ function CustomRouteFields({
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         <label className="text-sm">
           <span className="mb-1 block text-navy-700">Harga Sewa/Unit</span>
-          <input
-            type="text"
-            inputMode="decimal"
-            onFocus={(e) => e.target.select()}
-            className="w-full rounded border border-navy-100 bg-white px-2 py-1.5 text-sm focus:border-gold-400 focus:outline-none"
-            value={item.price}
-            onChange={(e) => onUpdate({ price: parseNumericInput(e.target.value) })}
-          />
+          <DecimalInput value={item.price} onValueChange={(v) => onUpdate({ price: v })} />
         </label>
         <label className="text-sm">
           <span className="mb-1 block text-navy-700">Mata Uang</span>
@@ -357,14 +337,7 @@ function CustomItemFields({
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <label className="text-sm">
           <span className="mb-1 block text-navy-700">{isTotal ? "Harga Total" : "Harga per Pax"}</span>
-          <input
-            type="text"
-            inputMode="decimal"
-            onFocus={(e) => e.target.select()}
-            className="w-full rounded border border-navy-100 bg-white px-2 py-1.5 text-sm focus:border-gold-400 focus:outline-none"
-            value={item.price}
-            onChange={(e) => onUpdate({ price: parseNumericInput(e.target.value) })}
-          />
+          <DecimalInput value={item.price} onValueChange={(v) => onUpdate({ price: v })} />
         </label>
         <label className="text-sm">
           <span className="mb-1 block text-navy-700">Mata Uang</span>
